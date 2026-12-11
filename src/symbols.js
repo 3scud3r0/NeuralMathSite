@@ -1,0 +1,17 @@
+export const symbols = {
+  vetores: { 'u_i': 'Componente i do vetor u.', 'u\\cdot v': 'Produto interno entre u e v.', 'd': 'Número de componentes.', '\\theta': 'Ângulo entre os vetores.' },
+  matrizes: { 'A': 'Transformação linear aplicada ao ponto.', 'Ap': 'Imagem do ponto p pela matriz A.', 'X_{i,j}': 'Valor da característica j na observação i.' },
+  decomposicoes: { 'q': 'Direção representada por um vetor.', '\\lambda': 'Fator pelo qual A multiplica seu autovetor.', '\\Sigma': 'Matriz diagonal de escalas singulares.', 'X_c': 'Matriz de observações centralizadas.' },
+  calculo: { 'h': 'Pequeno deslocamento usado na diferença.', '\\eta': 'Taxa de aprendizado.', '\\partial': 'Derivação com as outras entradas fixas.' },
+  bayes: { 'D': 'Evento de a pessoa ter a condição.', 'D^c': 'Complemento de D.', 'P(D)': 'Probabilidade inicial da condição.', 'P(D\\mid +)': 'Probabilidade da condição dado o positivo.' },
+  verossimilhanca: { '\\mathcal L': 'Verossimilhança dos dados observados.', '\\sigma': 'Desvio padrão do modelo gaussiano.', 'H(P)': 'Entropia da distribuição observada.' },
+  generalizacao: { 'K': 'Quantidade de dobras.', '\\lambda': 'Força da penalidade.', '\\widehat R_k': 'Perda avaliada na dobra k.' },
+  camadas: { 'W': 'Matriz dos pesos da camada.', 'b': 'Vetor de vieses.', 'p_j': 'Probabilidade para a classe j.' },
+  backprop: { '\\delta_y': 'Sensibilidade da perda à previsão.', '\\delta_a': 'Sensibilidade da perda à ativação intermediária.' },
+  otimizadores: { 'g_t': 'Gradiente estimado no passo t.', 'm_t': 'Média móvel dos gradientes.', 's_t': 'Média móvel dos quadrados dos gradientes.', '\\eta': 'Taxa de aprendizado.' },
+  cnns: { 'K': 'Matriz de pesos compartilhados entre posições.', 'Y': 'Mapa das respostas à aplicação do kernel.' },
+  sequencias: { 'h_t': 'Estado exposto no passo t.', 'c_t': 'Memória interna da célula.', '\\odot': 'Multiplicação componente a componente.' },
+  atencao: { 'q': 'Consulta que representa o que se busca.', 'k_i': 'Chave que identifica o conteúdo da posição i.', 'v_i': 'Conteúdo fornecido pela posição i.', 'a_i': 'Peso de leitura atribuído à posição i.' },
+  latentes: { 'z': 'Código no espaço latente.', '\\hat x': 'Observação reconstruída pelo decodificador.', '\\varepsilon': 'Ruído amostrado de uma distribuição padrão.' },
+  pesquisa: { '\\Delta_s': 'Diferença medida entre intervenção e controle na semente s.', 'S': 'Quantidade de pares comparados.' },
+};
