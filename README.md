@@ -13,6 +13,10 @@ npm run dev -- --port 3000 --strictPort
 
 Gere a versão estática com `npm run build`. Sirva `dist` por HTTP ou rode `npm run preview` para verificar a compilação. A saída inclui código, fontes e KaTeX e roda sem API, login ou CDN. O progresso, o tema e os relatórios de ablação são locais ao navegador e à origem HTTP.
 
+## Publicar no GitHub Pages
+
+Em **Settings → Pages**, a origem de publicação deve ser **GitHub Actions**. O workflow valida a compilação nos PRs e publica a pasta `dist` a cada atualização de `main`. O endereço é [3scud3r0.github.io/NeuralMathSite](https://3scud3r0.github.io/NeuralMathSite/).
+
 ## Percurso
 
 | Ato | Laboratórios e temas |
