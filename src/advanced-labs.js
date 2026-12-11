@@ -25,14 +25,15 @@ function chart({ lines = [], points = [], x = [-1, 1], y = [-1, 1], label, yLabe
   }).join('');
   const plots = lines.map(([coords, color, dashed = false]) =>
     `<path d="${coords.map(([a, b], i) => `${i ? 'L' : 'M'}${px(a)} ${py(b)}`).join(' ')}" class="curve ${color} ${dashed ? 'dashed' : ''}"/>`).join('');
-  const dots = points.map(([a, b, color]) => `<circle cx="${px(a)}" cy="${py(b)}" r="3.8" class="${color}"/>`).join('');
+  const dots = points.map(([a, b, color, handle]) => `<circle cx="${px(a)}" cy="${py(b)}" r="${handle ? 9 : 3.8}"
+    class="${color}${handle ? ' plot-handle' : ''}" ${handle ? `data-grab="${handle}"` : ''}/>`).join('');
   return svg(grid + '<path d="M50 43V255H528" class="axis"/>'
     + '<defs><clipPath id="plot-window"><rect x="48" y="41" width="482" height="216"/></clipPath></defs>'
     + `<g clip-path="url(#plot-window)">${plots}${dots}</g>`
     + text(50, 28, yLabel) + text(526, 291, xLabel, 'graph-caption', 'end'), label);
 }
 
-function bars(items, label, maximum = Math.max(...items.map(([, value]) => Math.abs(value)), .01)) {
+function bars(items, label, maximum = Math.max(...items.map(([, value]) => Math.abs(value)), .01), selectable = false) {
   const left = 54;
   const bottom = 245;
   const negative = items.some(([, value]) => value < 0);
@@ -46,7 +47,9 @@ function bars(items, label, maximum = Math.max(...items.map(([, value]) => Math.
     const center = x + width * .35;
     return rect(x, y, width * .7, Math.max(1, size), `series-fill ${color}`)
       + text(center, value < 0 ? y + size + 17 : y - 7, n(value), 'bar-value', 'middle')
-      + text(center, 274, name, 'graph-caption', 'middle');
+      + text(center, 274, name, 'graph-caption', 'middle')
+      + (selectable ? `<rect class="plot-pick" data-pick="${i}" x="${left + width * i}" y="55"
+        width="${width}" height="232"/>` : '');
   }).join(''), label);
 }
 
@@ -79,7 +82,8 @@ function gaussian({ mu, sigma }) {
   return {
     graph: chart({ x: [-1, 5], y: [Math.min(0, loss(2)), Math.ceil(loss(5))], label: 'Perda gaussiana por média candidata',
       lines: [[range(81, i => { const m = -1 + 6 * i / 80; return [m, loss(m)]; }), 'violet']],
-      points: [[mu, loss(mu), 'mint']], xLabel: 'Média candidata', yLabel: 'Perda média' }),
+      points: [[mu, loss(mu), 'mint', 'mu']], xLabel: 'Média candidata', yLabel: 'Perda média' }),
+    interaction: { instruction: 'Arraste o marcador para escolher outra média.', at: (_key, x) => ({ mu: -1 + (x - 50) / 478 * 6 }) },
     stats: [stat('MSE', error), stat('−LOG L / n', loss(mu), 'Verossimilhança'), stat('MÉDIA DOS DADOS', 2), stat('DESVIO FIXADO', sigma)],
     note: 'Para cada desvio fixado, procure a média que minimiza as duas perdas.',
   };
@@ -94,7 +98,8 @@ function bernoulli({ heads, prob }) {
   return {
     graph: chart({ x: [0, 1], y: [0, 5], label: 'Entropia cruzada por probabilidade proposta',
       lines: [[range(99, i => { const v = (i + 1) / 100; return [v, binaryCE(p, v)]; }), 'violet']],
-      points: [[q, value, 'mint']], xLabel: 'Probabilidade proposta', yLabel: 'Entropia cruzada (nats)' }),
+      points: [[q, value, 'mint', 'prob']], xLabel: 'Probabilidade proposta', yLabel: 'Entropia cruzada (nats)' }),
+    interaction: { instruction: 'Arraste o marcador para testar outra probabilidade.', at: (_key, x) => ({ prob: (x - 50) / 478 * 100 }) },
     stats: [stat('FREQUÊNCIA OBSERVADA', pct(p)), stat('ENTROPIA CRUZADA', value, 'Entropia cruzada'),
       stat('ENTROPIA DOS DADOS', base), stat('DIVERGÊNCIA KL', value - base, 'Divergência KL')],
     note: 'As previsões vão de 1% a 99% para manter os logaritmos definidos. Nos casos extremos, o mínimo ocorre na borda.',
@@ -126,8 +131,9 @@ function activation({ x, w, b }, fn, name) {
   const z = w * x + b;
   const graph = chart({ x: [-3, 3], y: name === 'Sigmoide' ? [-.15, 1.15] : name === 'ReLU' ? [-.4, 8] : [-8, 8], label: `Resposta da camada com ${name}`,
     lines: [[range(61, i => { const a = i / 10 - 3; return [a, fn(w * a + b)]; }), 'violet']],
-    points: [[x, fn(z), 'mint']], xLabel: 'Entrada', yLabel: 'Saída' });
-  return { graph, stats: [stat('PRODUTO wx', w * x), stat('PRÉ-ATIVAÇÃO z', z), stat('SAÍDA φ(z)', fn(z), name),
+    points: [[x, fn(z), 'mint', 'x']], xLabel: 'Entrada', yLabel: 'Saída' });
+  return { graph, interaction: { instruction: 'Arraste o ponto sobre a curva.', at: (_key, x) => ({ x: -3 + (x - 50) / 478 * 6 }) },
+    stats: [stat('PRODUTO wx', w * x), stat('PRÉ-ATIVAÇÃO z', z), stat('SAÍDA φ(z)', fn(z), name),
     stat('PESO', w)], note: 'Experimente inverter o peso e deslocar a transição com o viés.' };
 }
 
@@ -226,7 +232,10 @@ function convLab({ col, row, shift }, kernelName, pool) {
     graph: svg(text(34, 47, 'Pixels') + text(249, 47, 'Kernel') + text(406, 47, 'Saída')
       + grid(input, 34, 66, 34, 'muted-series', (r, c) => r >= row && r < row + 3 && c >= col && c < col + 3)
       + grid(weights, 249, 66, 34, 'mint') + grid(convolved, 404, 66, 42, 'violet', (r, c) => pool ? r < 2 && c < 2 : r === row && c === col)
-      + text(405, 230, pool ? `Máximo: ${n(pooling)}` : `Soma: ${n(sum(products))}`), 'Imagem, pesos do kernel e mapa de saída'),
+      + text(405, 230, pool ? `Máximo: ${n(pooling)}` : `Soma: ${n(sum(products))}`)
+      + (pool ? '' : '<rect class="plot-pick" data-pick="window" x="34" y="66" width="170" height="170"/>'), 'Imagem, pesos do kernel e mapa de saída'),
+    interaction: pool ? undefined : { instruction: 'Clique na imagem para mover o canto da janela.',
+      at: (_key, x, y) => ({ col: Math.floor((x - 34) / 34), row: Math.floor((y - 66) / 34) }) },
     stats: [stat('LINHA (BASE 0)', row), stat('COLUNA (BASE 0)', col), stat('RESPOSTA LOCAL', sum(products), 'Convolução'), stat('MAX POOL 2×2', pooling, 'Pooling')],
     note: pool ? 'O quadro na saída marca os quatro valores do primeiro bloco. O pooling usa o maior deles.'
       : `Produtos na janela: ${products.map(n).join(' · ')}. A translação dos pixels é circular. As bordas recortadas da saída podem quebrar a correspondência.`,
@@ -259,7 +268,9 @@ function attentionLab(config) {
   const { length } = config;
   const { target, weights, context } = attentionWeights(length, config.focus, config.strength, config.distractor);
   const bottleneck = .62 ** (length - 1 - target);
-  return { graph: bars(weights.map((v, i) => [`${i + 1}`, v, i === target ? 'violet' : 'mint']), 'Pesos sobre os tokens (roxo = informação buscada)', 1),
+  return { graph: bars(weights.map((v, i) => [`${i + 1}`, v, i === target ? 'violet' : 'mint']), 'Pesos sobre os tokens (roxo = informação buscada)', 1, true),
+    interaction: { instruction: 'Selecione uma barra para reposicionar o token relevante.',
+      at: key => ({ focus: Number(key) / (length - 1) }) },
     stats: [stat('TOKEN RELEVANTE', target + 1), stat('MASSA NO ALVO', pct(context), 'Atenção'),
       stat('CONTEXTO PONDERADO', context), stat('SINAL NO GARGALO', bottleneck)],
     note: 'Só o valor do token relevante vale 1. O gargalo usa um estado que retém 62% a cada passagem, enquanto a atenção consulta todas as posições.' };

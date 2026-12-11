@@ -1,9 +1,9 @@
 import { gymTracks, challengeIds } from './gym-content.js';
 import { mean, randomSource, range, regressionAblation } from './math-models.js';
+import { gradePython } from './python-grading.js';
 
 const decimal = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 4 });
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-const normal = value => value.trim().replace(/;$/, '').replace(/\s+/g, '');
 const directions = [['down', 'A intervenção reduz a métrica'], ['same', 'A diferença média é próxima de zero'], ['up', 'A intervenção aumenta a métrica']];
 const resultDirection = value => Math.abs(Number(value.toFixed(4))) < .001 ? 'same' : value < 0 ? 'down' : 'up';
 const directionLabel = value => directions.find(([key]) => key === value)?.[1] ?? '';
@@ -45,7 +45,7 @@ function experimentMarkup(challenge) {
 
 function exerciseMarkup(challenge) {
   if (challenge.type === 'code') {
-    return `<pre><code>${escape(challenge.starter)}</code></pre><p>Complete só as expressões em JavaScript. Use as variáveis do trecho.</p>
+    return `<pre><code>${escape(challenge.starter)}</code></pre><p>Complete só as expressões em Python. Use as variáveis do trecho.</p>
       <div class="answer-grid">${challenge.fields.map(({ label }, i) => `<label>
         <span>${label}</span><input name="code-${i}" type="text" autocomplete="off" spellcheck="false" required aria-describedby="gym-hint-${i}">
         <small id="gym-hint-${i}"></small></label>`).join('')}</div>`;
@@ -180,18 +180,30 @@ function bindExperiment(form, challenge, previous, finish) {
 }
 
 function bindObjective(form, challenge, finish) {
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
     event.preventDefault();
     const data = new FormData(form);
     const feedback = form.querySelector('.gym-feedback');
     if (challenge.type === 'code') {
+      const inputFields = [...form.querySelectorAll('input')];
+      const submit = form.querySelector('button');
+      if (submit.disabled) return;
+      submit.disabled = true;
+      for (const input of inputFields) input.readOnly = true;
+      feedback.textContent = 'Testando as expressões em Python…';
+      const result = await gradePython(challenge, inputFields.map(input => input.value)).catch(error => {
+        feedback.textContent = error.message;
+      });
+      submit.disabled = false;
+      for (const input of inputFields) input.readOnly = false;
+      if (!result || !form.isConnected) return;
       let firstError;
-      challenge.fields.forEach(({ accepted, feedback: hint }, i) => {
-        const input = form.elements.namedItem(`code-${i}`);
-        const correct = accepted.map(normal).includes(normal(input.value));
+      challenge.fields.forEach(({ feedback: hint }, i) => {
+        const input = inputFields[i];
+        const { correct, why } = result[i];
         input.setAttribute('aria-invalid', String(!correct));
         input.closest('label').classList.toggle('answer-ok', correct);
-        input.nextElementSibling.textContent = correct ? 'Correto.' : hint;
+        input.nextElementSibling.textContent = correct ? 'Passou nos casos de teste.' : [why, hint].filter(Boolean).join(' ');
         if (!correct) firstError ??= input;
       });
       if (firstError) {

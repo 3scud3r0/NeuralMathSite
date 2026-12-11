@@ -1,7 +1,7 @@
 const math = String.raw;
 const term = name => `<button type="button" class="term" data-term="${name}">${name}</button>`;
 const part = (title, html) => ({ title, html });
-const code = (text, sample) => ({ text, sample });
+const code = text => ({ text });
 const gate = (prompt, fields, success) => ({ prompt, fields, success });
 
 export const advancedGlossary = {
@@ -56,7 +56,7 @@ export const advancedLessons = {
         $$P(+)=P(D\cap+)+P(D^c\cap+),\qquad P(D\mid +)=\frac{P(D\cap+)}{P(+)}=\frac{P(+\mid D)P(D)}{P(+\mid D)P(D)+P(+\mid D^c)P(D^c)}$$
         <p>\(P(D)\) é a ${term('Priori')} e \(P(+\mid D)\) é a ${term('Verossimilhança')} do positivo sob a condição de doença. A ${term('Posteriori')} \(P(D\mid +)\) existe se \(P(+)>0\). Para somar probabilidades de eventos que podem coincidir, subtraia a interseção contada duas vezes.</p>`),
     ],
-    code: code('Para uma classificação bayesiana, calcule a contribuição de cada classe e normalize pelo total.', 'const positiveD = prior * sensitivity;\nconst positiveH = (1 - prior) * falsePositiveRate;\nconst posterior = positiveD / (positiveD + positiveH);'),
+    code: code('Para uma classificação bayesiana, calcule a contribuição de cada classe e normalize pelo total.'),
     gate: gate('Em 1.000 pessoas, 20 têm a condição. O teste detecta metade delas e dá positivo em 10% das demais. Quantos positivos vêm de cada grupo, em média?', [
       ['Positivos verdadeiros', 10, 'Calcule metade de 20.'], ['Falsos positivos', 98, 'Tire 20 de 1.000 e multiplique por 0,10.'],
       ['Total de positivos', 108, 'Some positivos verdadeiros e falsos.'],
@@ -85,7 +85,7 @@ export const advancedLessons = {
         $$D_{\mathrm{KL}}(P\|Q)=\sum_j p_j\log\frac{p_j}{q_j}=\sum_j p_j\log p_j-\sum_j p_j\log q_j=H(P,Q)-H(P)$$
         <p>\(j\) percorre classes, \(H(P)=-\sum_j p_j\log p_j\) e a ${term('Divergência KL')} mede o custo extra. Use zero para termos com \(p_j=0\). Para \(p_j>0\) e \(q_j=0\), o custo diverge. No exemplo, 0,916 − 0,693 ≈ 0,223 nats. Para dados fixos, minimizar a entropia cruzada minimiza KL.</p>`),
     ],
-    code: code('Calcule a perda diretamente em logits. Subtrair o máximo antes de exponenciar preserva a distribuição e evita exponenciais positivas enormes.', 'const max = Math.max(...logits);\nconst sumExp = logits.reduce((s, z) => s + Math.exp(z - max), 0);\nconst nll = Math.log(sumExp) + (max - logits[classeCorreta]);'),
+    code: code('Calcule a perda diretamente em logits. Subtrair o máximo antes de exponenciar preserva a distribuição e evita exponenciais positivas enormes.'),
     gate: gate('As medições são 1 e 5 e o desvio gaussiano é fixo. Em outro experimento, obtivemos duas caras e uma coroa. Informe a probabilidade MLE em porcentagem, arredondada ao inteiro mais próximo.', [
       ['Média MLE das medições', 3, 'A média aritmética minimiza a soma dos quadrados.'], ['MSE na média MLE', 4, 'Tire a média dos quadrados dos erros −2 e 2.'],
       ['Probabilidade MLE de cara (%)', 67, 'Divida 2 por 3, multiplique por 100 e arredonde.'],
@@ -112,7 +112,7 @@ export const advancedLessons = {
         $$J_1=\widehat R+\lambda\sum_j|w_j|,\qquad J_2=\widehat R+\lambda\sum_jw_j^2$$
         <p>\(J\) é o objetivo, \(\widehat R\) é a perda nos dados e \(w_j\) é o peso de índice \(j\). Para L2, a derivada \(2\lambda w_j\) puxa cada peso para zero. Em L1, as inclinações ao redor de zero são \(-\lambda\) e \(+\lambda\). Se a derivada da perda em zero estiver entre esses valores, aumentar ou reduzir esse peso a partir de zero não reduz o objetivo localmente. A ${term('Regularização')} usa \(\lambda\ge0\) como força e pode melhorar a generalização.</p>`),
     ],
-    code: code('A validação escolhe a força. O gradiente da penalidade L2 soma uma contribuição proporcional ao peso.', 'const objective = dataLoss + lambda * w.reduce((s, x) => s + x * x, 0);\nconst gradient = dataGradient.map((g, j) => g + 2 * lambda * w[j]);'),
+    code: code('A validação escolhe a força. O gradiente da penalidade L2 soma uma contribuição proporcional ao peso.'),
     gate: gate('As perdas de três dobras iguais são 1, 3 e 5. Os pesos são −2 e 2 e o objetivo usa L2 com λ = 0,5. Calcule a média e a penalidade.', [
       ['Média de validação', 3, 'Some as perdas e divida por 3.'], ['Penalidade L2', 4, 'Some 4 + 4 e multiplique por 0,5.'],
     ], 'A validação mede desempenho em dados retidos. A penalidade muda o objetivo otimizado.'),
@@ -136,7 +136,7 @@ export const advancedLessons = {
         $$p_j=\operatorname{softmax}(z)_j=\frac{e^{z_j}}{\sum_k e^{z_k}}$$
         <p>\(z_j\) é o ${term('Logit')} da classe \(j\), \(k\) percorre classes e \(p_j\) é a probabilidade. A ${term('Softmax')} acopla as saídas pelo denominador. Subtrair o mesmo valor dos logits multiplica numerador e denominador pelo mesmo fator, preservando a distribuição.</p>`),
     ],
-    code: code('Aplique a ativação depois da parte afim. Na saída multiclasse, retenha os logits para calcular a perda de forma estável.', 'const z = W.map((row, j) => row.reduce((s, w, k) => s + w * x[k], b[j]));\nconst hidden = z.map(v => Math.max(0, v));'),
+    code: code('Aplique a ativação depois da parte afim. Na saída multiclasse, retenha os logits para calcular a perda de forma estável.'),
     gate: gate('Entrada (2, 1), pesos (−2, 3) e viés zero. Calcule a pontuação e sua ReLU. Para duas classes com logits iguais, informe a porcentagem da primeira.', [
       ['Pontuação', -1, 'Some (−2)×2 + 3×1.'], ['Saída da ReLU', 0, 'A ReLU zera valores negativos.'], ['Primeira classe (%)', 50, 'Exponenciais iguais dividem a massa ao meio.'],
     ], 'O neurônio retifica uma pontuação negativa e a softmax divide a massa entre logits iguais.'),
@@ -161,7 +161,7 @@ export const advancedLessons = {
         $$z_i=\sum_j W_{ij}x_j+b_i,\quad \frac{\partial L}{\partial W_{ij}}=\frac{\partial L}{\partial z_i}x_j,\quad \frac{\partial L}{\partial b_i}=\frac{\partial L}{\partial z_i},\quad \frac{\partial L}{\partial x_j}=\sum_i\frac{\partial L}{\partial z_i}W_{ij}$$
         <p>\(i\) aponta para um neurônio de saída e \(j\) para uma entrada. A última soma acumula os neurônios que leem \(x_j\). A média dos gradientes dos exemplos corresponde ao gradiente da perda média por lote.</p>`),
     ],
-    code: code('Guarde a ativação na ida e volte usando os pesos daquela passagem, antes de qualquer atualização.', 'const a = w * x;\nconst y = v * a;\nconst dy = y - target;\nconst dw = dy * v * x;\nconst dv = dy * a;'),
+    code: code('Guarde a ativação na ida e volte usando os pesos daquela passagem, antes de qualquer atualização.'),
     gate: gate('Use x = 1, w = 2, v = 3 e alvo 4. Calcule a previsão e os dois gradientes da meia perda quadrática.', [
       ['Previsão', 6, 'Multiplique 1 × 2 e depois 2 × 3.'], ['∂L/∂w', 6, 'O erro 2 volta por v = 3 e x = 1.'], ['∂L/∂v', 4, 'O erro 2 multiplica a ativação a = 2.'],
     ], 'A sensibilidade da perda é reutilizada com um fator local diferente em cada ramo.'),
@@ -197,7 +197,7 @@ export const advancedLessons = {
         $$h_{k+1}=h_k+F_k(h_k),\qquad \frac{\partial h_{k+1}}{\partial h_k}=I+J_{F_k}(h_k)$$
         <p>\(h_k\) é o estado do bloco \(k\), \(F_k\) a transformação aprendida, \(I\) a identidade e \(J\) a Jacobiana. A ${term('Conexão residual')} acrescenta um caminho com derivada identidade. A dinâmica total ainda depende das derivadas dos blocos.</p>`),
     ],
-    code: code('Adam guarda dois estados por peso. Normalização e atalhos entram na rede e mudam as derivadas recebidas pelo otimizador.', 'm = beta1 * m + (1 - beta1) * g;\ns = beta2 * s + (1 - beta2) * g ** 2;\nconst mHat = m / (1 - beta1 ** t);\nconst sHat = s / (1 - beta2 ** t);\nw -= eta * mHat / (Math.sqrt(sHat) + eps);'),
+    code: code('Adam guarda dois estados por peso. Normalização e atalhos entram na rede e mudam as derivadas recebidas pelo otimizador.'),
     gate: gate('O peso vale 2. Os gradientes do lote são 2 e 4, com taxa 0,5. Calcule o peso após um SGD. Em dois blocos residuais com F(x) = x, calcule a derivada total.', [
       ['Peso após SGD', .5, 'Média 3. Subtraia 0,5 × 3 de 2.'], ['Derivada residual', 4, 'Cada bloco soma x + x e tem derivada 2. Multiplique 2 × 2.'],
     ], 'O lote determina o passo. Os atalhos mudam a derivada local antes do otimizador.'),
@@ -218,7 +218,7 @@ export const advancedLessons = {
         $$Y[T_\Delta X]_{r,c}=\sum_{i,j}K_{i,j}X_{r+i-\Delta_r,c+j-\Delta_c}=Y[X]_{r-\Delta_r,c-\Delta_c}$$
         <p>\(T_\Delta\) desloca a entrada por \((\Delta_r,\Delta_c)\). A igualdade vale com passo unitário e onde as janelas e o tratamento da borda são compatíveis. É ${term('Equivariância')}: a resposta também se desloca. O ${term('Pooling')} reduz a resolução tomando, por exemplo, \(P_{r,c}=\max_{i,j\in\{0,1\}}Y_{2r+i,2c+j}\), em blocos de 2 por 2. Movimentos que cruzam blocos ou bordas ainda podem mudar \(P\).</p>`),
     ],
-    code: code('A mesma matriz de pesos é lida por cada posição. Uma camada densa com pesos próprios em cada janela perderia esse compartilhamento.', 'let y = bias;\nfor (let i = 0; i < kernel.length; i++) {\n  for (let j = 0; j < kernel[i].length; j++) y += kernel[i][j] * pixels[r+i][c+j];\n}'),
+    code: code('A mesma matriz de pesos é lida por cada posição. Uma camada densa com pesos próprios em cada janela perderia esse compartilhamento.'),
     gate: gate('Deslize o filtro (−1, 1) sobre (1, 3, 2) com passo 1 e sem preenchimento. Calcule as duas saídas e depois o máximo.', [
       ['Primeira janela', 2, 'Calcule −1×1 + 1×3.'], ['Segunda janela', -1, 'Reaplique −1 e 1 a 3 e 2.'], ['Max pooling', 2, 'Escolha o maior entre as duas respostas.'],
     ], 'As janelas compartilham os pesos, e o pooling resume a resposta mais forte.'),
@@ -240,7 +240,7 @@ export const advancedLessons = {
         $$c_t=f_t\odot c_{t-1}+i_t\odot\tilde c_t,\qquad h_t=o_t\odot\tanh(c_t)$$
         <p>Na ${term('LSTM')}, \(c_t\) é a célula, \(\tilde c_t\) o candidato, \(f_t\) o portão de esquecimento, \(i_t\) o de entrada e \(o_t\) o de saída. Portões são sigmoides de combinações aprendidas de entrada e estado anterior. O candidato costuma usar tangente hiperbólica, \(\tanh\). \(\odot\) multiplica por coordenada. Mantendo portões fixos, o caminho direto multiplica os fatores de esquecimento. A derivada total inclui também caminhos pelos próprios portões.</p>`),
     ],
-    code: code('Um laço no tempo reutiliza parâmetros. A cadeia de estados salvos permite BPTT e a soma dos gradientes de pesos compartilhados.', 'for (const x of sequence) {\n  const gates = computeGates(x, h);\n  c = c.map((v, j) => gates.f[j] * v + gates.i[j] * gates.candidate[j]);\n  h = c.map((v, j) => gates.o[j] * Math.tanh(v));\n}'),
+    code: code('Um laço no tempo reutiliza parâmetros. A cadeia de estados salvos permite BPTT e a soma dos gradientes de pesos compartilhados.'),
     gate: gate('Depois de um pulso que deixa h₀ = 2, uma RNN linear usa peso 0,5 em três passos sem entrada. Informe o estado final e sua taxa em relação a h₀.', [
       ['Estado final', .25, 'Multiplique 2 por 0,5 três vezes.'], ['Derivada em h₀', .125, 'O fator total é 0,5 × 0,5 × 0,5.'],
     ], 'O valor transportado e a derivada recebem o mesmo multiplicador em cada passo desta RNN linear.'),
@@ -262,7 +262,7 @@ export const advancedLessons = {
         $$Q=X_{\rm dec}W_Q,\quad K=X_{\rm enc}W_K,\quad V=X_{\rm enc}W_V,\quad O=\operatorname{softmax}_{\rm linha}\left(QK^\top/\sqrt{d_k}\right)V$$
         <p>\(X_{\rm dec}\) e \(X_{\rm enc}\) têm estados do decodificador e do codificador por linha. \(W_Q,W_K,W_V\) são projeções treináveis. Cada linha de \(QK^\top\) compara uma consulta às chaves. A softmax normaliza essa linha, e a multiplicação final mistura valores. Na autoatenção os três conjuntos vêm da mesma sequência. Máscaras escondem posições indevidas, e informações de posição permitem distinguir ordens. A ${term('Atenção')} encurta a rota entre posições distantes, com custo de comparações que pode crescer quadraticamente em autoatenção densa.</p>`),
     ],
-    code: code('Use uma consulta por posição de saída. Projeções diferentes permitem separar como buscar cada token do valor que ele oferece.', 'const scores = keys.map(k => dot(query, k) / Math.sqrt(query.length));\nconst weights = softmax(scores);\nconst output = values[0].map((_, j) => values.reduce((total, v, i) => total + weights[i] * v[j], 0));'),
+    code: code('Use uma consulta por posição de saída. Projeções diferentes permitem separar como buscar cada token do valor que ele oferece.'),
     gate: gate('Dois tokens têm exponenciais de escores 1 e 3. Os valores são 2 e 6. Calcule o peso do segundo em porcentagem e a saída ponderada.', [
       ['Peso do segundo (%)', 75, 'Divida 3 por 1 + 3 e converta para porcentagem.'], ['Contexto', 5, 'Some 0,25 × 2 e 0,75 × 6.'],
     ], 'Os escores definem a distribuição de leitura, e os valores definem o que é lido.'),
@@ -287,7 +287,7 @@ export const advancedLessons = {
         $$\log p_\theta(x)=\log\mathbb E_{q_\phi(z\mid x)}\left[\frac{p_\theta(x\mid z)p(z)}{q_\phi(z\mid x)}\right]\ge \mathbb E_q[\log p_\theta(x\mid z)]-D_{\rm KL}(q_\phi(z\mid x)\|p(z))$$
         <p>\(q_\phi\) é o codificador probabilístico. Ao calcular a média do quociente, sua densidade cancela com a densidade da média, desde que cubra o suporte necessário. A concavidade do log dá a desigualdade. Distribuir o log do quociente separa a reconstrução esperada de \(\mathbb E_q[\log p(z)-\log q]\), que é o negativo da KL. Maximizar esse limite treina um VAE. A construção acima do código como média mais ruído escalado permite diferenciar a perda em relação ao codificador.</p>`),
     ],
-    code: code('Durante o treino reparametrize o ruído para que a derivada flua pela média e pelo desvio. Na geração, obtenha o código da priori.', 'const z = mu.map((m, j) => m + sigma[j] * noise[j]);\nconst reconstruction = decoder(z);\nconst loss = reconstructionNLL(x, reconstruction) + klToPrior(mu, sigma);'),
+    code: code('Durante o treino reparametrize o ruído para que a derivada flua pela média e pelo desvio. Na geração, obtenha o código da priori.'),
     gate: gate('O codificador guarda só a primeira coordenada de (2, 3). O decodificador põe zero na segunda. Calcule o código e a soma dos quadrados do resíduo. Em outro caso, use média 2, desvio 0,5 e ruído −2.', [
       ['Código determinístico', 2, 'Retenha a primeira coordenada.'], ['Erro quadrático', 9, 'O resíduo é (0, 3). Some 0² + 3².'], ['Amostra latente', 1, 'Use 2 + 0,5 × (−2).'],
     ], 'O código determinístico comprime, e a amostragem usa uma distribuição para selecionar um código.'),
@@ -310,7 +310,7 @@ export const advancedLessons = {
         $$s_\Delta^2=\frac{1}{S-1}\sum_s (\Delta_s-\overline\Delta)^2$$
         <p>\(s_\Delta^2\) é a variância entre pares, para \(S>1\). Uma ${term('Ablação')} mede a contribuição nas condições testadas. Se você escolher o melhor valor no teste, selecionar apenas sementes favoráveis ou alterar orçamento e componente juntos, a leitura do efeito fica comprometida. Use validação para escolha, mantenha o teste reservado e documente resultados que contrariem a hipótese.</p>`),
     ],
-    code: code('Registre configurações e métricas dos dois braços por semente. Compartilhe a divisão e fixe o restante do protocolo.', 'const paired = seeds.map(seed => {\n  const split = makeSplit(seed);\n  const control = run({ seed, split, lambda: 0 });\n  const treatment = run({ seed, split, lambda: plannedLambda });\n  return { seed, control, treatment, delta: treatment.error - control.error };\n});'),
+    code: code('Registre configurações e métricas dos dois braços por semente. Compartilhe a divisão e fixe o restante do protocolo.'),
     gate: gate('Em duas sementes, as perdas do controle são 6 e 4. A intervenção produz 3 e 5 respectivamente. Calcule a diferença intervenção − controle nas duas sementes e a média.', [
       ['Diferença na semente 1', -3, 'Calcule 3 − 6.'], ['Diferença na semente 2', 1, 'Calcule 5 − 4.'], ['Diferença média', -1, 'Some −3 e +1 e divida por dois.'],
     ], 'A média favorece a intervenção neste exemplo, embora uma semente isolada mostre piora.'),

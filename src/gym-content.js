@@ -1,4 +1,4 @@
-const gap = (label, accepted, feedback) => ({ label, accepted, feedback });
+const gap = (label, reference, feedback) => ({ label, reference, feedback });
 const implementation = (id, title, prompt, starter, fields, hints, solution) =>
   ({ type: 'code', id, title, prompt, starter, fields, hints, solution });
 const clinic = (id, title, prompt, options, answer, hints, solution) =>
@@ -7,34 +7,34 @@ const deduction = (id, title, prompt, steps, order, hints, solution) =>
   ({ type: 'order', id, title, prompt, steps, order, hints, solution });
 
 export const gymTracks = [
-  { id: 'codigo', title: 'Do zero na mão', topics: 'Complete quatro rotinas em JavaScript, sem frameworks.', challenges: [
+  { id: 'codigo', title: 'Do zero na mão', topics: 'Complete quatro rotinas em Python, sem frameworks.', challenges: [
     implementation('mm', 'Multiplique duas matrizes', 'Preencha a expressão que acumula uma contribuição na célula C[i][j]. Suponha A de m × n e B de n × p, com dimensões positivas.',
-      'const m = A.length, n = A[0].length, p = B[0].length;\nconst C = Array.from({length: m}, () => Array(p).fill(0));\nfor (let i = 0; i < m; i++) {\n  for (let j = 0; j < p; j++) {\n    for (let k = 0; k < n; k++) C[i][j] += ⟦1⟧;\n  }\n}',
-      [gap('⟦1⟧ Produto', ['A[i][k]*B[k][j]', 'B[k][j]*A[i][k]'], 'Use k na coluna de A e na linha de B.')],
+      'm, n, p = len(A), len(A[0]), len(B[0])\nC = [[0] * p for _ in range(m)]\nfor i in range(m):\n    for j in range(p):\n        for k in range(n):\n            C[i][j] += ⟦1⟧',
+      [gap('⟦1⟧ Produto', 'A[i][k]*B[k][j]', 'Use k na coluna de A e na linha de B.')],
       ['Fixe i e j antes de percorrer o índice que as matrizes têm em comum.', 'A linha i e a coluna j fornecem um par de números para cada k.'],
       ['Para C[0][0], case A[0][k] com B[k][0].', 'Multiplique os dois valores e adicione à soma iniciada em zero.', 'Na expressão geral, use A[i][k] * B[k][j]. Com linha (2, 1) e coluna (3, 4), acumule 6 e depois 4 para chegar a 10.']),
     implementation('dense', 'Retropropague uma camada densa', 'Preencha as atualizações do gradiente para z = Wx + b. dz[i] já contém a derivada da perda em relação a z[i]. Uma amostra por vez.',
-      'for (let i = 0; i < W.length; i++) {\n  db[i] = dz[i];\n  for (let j = 0; j < x.length; j++) {\n    dW[i][j] = ⟦1⟧;\n    dx[j] += ⟦2⟧;\n  }\n}',
-      [gap('⟦1⟧ Gradiente do peso', ['dz[i]*x[j]', 'x[j]*dz[i]'], 'A derivada local em relação ao peso é a entrada.'),
-        gap('⟦2⟧ Contribuição à entrada', ['dz[i]*W[i][j]', 'W[i][j]*dz[i]'], 'A derivada local em relação à entrada é o peso.')],
+      'for i in range(len(W)):\n    db[i] = dz[i]\n    for j in range(len(x)):\n        dW[i][j] = ⟦1⟧\n        dx[j] += ⟦2⟧',
+      [gap('⟦1⟧ Gradiente do peso', 'dz[i]*x[j]', 'A derivada local em relação ao peso é a entrada.'),
+        gap('⟦2⟧ Contribuição à entrada', 'dz[i]*W[i][j]', 'A derivada local em relação à entrada é o peso.')],
       ['Comece com dx preenchido com zeros.', 'Fixe i e j e derive o produto W[i][j] * x[j] em relação a cada fator.'],
       ['Aumentar W[i][j] por h altera z[i] em h*x[j]. Multiplique por dz[i] para obter dz[i]*x[j].',
         'Aumentar x[j] por h afeta todo z[i] pelo peso W[i][j]. Some dz[i]*W[i][j] para cada i.',
         'Aumentar b[i] por h altera z[i] por h. Por isso db[i] = dz[i].']),
     implementation('stable-ce', 'Calcule entropia cruzada estável', 'Os logits z são finitos e c é o índice da classe observada. Complete a exponencial deslocada e o custo final em nats.',
-      'const m = Math.max(...z);\nlet total = 0;\nfor (const value of z) total += Math.exp(⟦1⟧);\nreturn ⟦2⟧;',
-      [gap('⟦1⟧ Expoente', ['value-m'], 'Faça o maior expoente valer zero.'),
-        gap('⟦2⟧ Perda', ['Math.log(total)+m-z[c]', 'm+Math.log(total)-z[c]', 'Math.log(total)+(m-z[c])', 'Math.log(total)-(z[c]-m)'],
+      'import math\n\ndef cross_entropy(z, c):\n    m = max(z)\n    total = 0\n    for value in z:\n        total += math.exp(⟦1⟧)\n    return ⟦2⟧',
+      [gap('⟦1⟧ Expoente', 'value-m', 'Faça o maior expoente valer zero.'),
+        gap('⟦2⟧ Perda', 'math.log(total)+m-z[c]',
           'O negativo do log da softmax é log da soma deslocada menos a pontuação deslocada do alvo.')],
       ['Calcule todos os escores na escala em que o máximo vira zero.', 'Use a diferença dos logaritmos do denominador e do numerador.'],
       ['Defina logits deslocados por value − m. Um expoente vale 1 e os demais ficam entre 0 e 1.',
         'Some as exponenciais deslocadas em total e tome seu log.',
         'Subtraia z[c] − m. Para z = [1000, 1000], m = 1000, total = 2 e a perda é ln 2.']),
     implementation('adam-step', 'Implemente a atualização do Adam', 'Complete a rotina escalar. m, v e t persistem entre passos. t vale 1 na primeira chamada e g é o gradiente atual.',
-      'm = b1 * m + (1 - b1) * g;\nv = ⟦1⟧;\nconst mh = ⟦2⟧;\nconst vh = v / (1 - b2 ** t);\nw -= ⟦3⟧;',
-      [gap('⟦1⟧ Segundo momento', ['b2*v+(1-b2)*g**2', 'b2*v+(1-b2)*g*g', 'b2*v+(1-b2)*(g*g)', 'b2*v+(1-b2)*(g**2)'], 'Faça média móvel dos quadrados com b2.'),
-        gap('⟦2⟧ Primeiro momento corrigido', ['m/(1-b1**t)', 'm/(1-Math.pow(b1,t))'], 'Divida m pela massa acumulada desde o início em zero.'),
-        gap('⟦3⟧ Passo', ['eta*mh/(Math.sqrt(vh)+eps)', 'eta*(mh/(Math.sqrt(vh)+eps))', 'mh*eta/(Math.sqrt(vh)+eps)'], 'Divida por raiz de vh mais eps e inclua eta.')],
+      'import math\n\nm = b1 * m + (1 - b1) * g\nv = ⟦1⟧\nmh = ⟦2⟧\nvh = v / (1 - b2 ** t)\nw -= ⟦3⟧',
+      [gap('⟦1⟧ Segundo momento', 'b2*v+(1-b2)*g**2', 'Faça média móvel dos quadrados com b2.'),
+        gap('⟦2⟧ Primeiro momento corrigido', 'm/(1-b1**t)', 'Divida m pela massa acumulada desde o início em zero.'),
+        gap('⟦3⟧ Passo', 'eta*mh/(math.sqrt(vh)+eps)', 'Divida por raiz de vh mais eps e inclua eta.')],
       ['v acompanha magnitudes: atualize com g ao quadrado.', 'No passo t, a média acumulou peso 1 − b1^t.', 'O segundo momento corrigido está na escala de gradiente ao quadrado.'],
       ['Atualize v = b2*v + (1-b2)*g**2.', 'Corrija m e v dividindo por 1 − b1^t e 1 − b2^t.', 'Multiplique a taxa por mh/(√vh + eps) e subtraia de w. Com g = 2 no primeiro passo, mh = 2 e vh = 4.']),
   ] },
@@ -54,7 +54,7 @@ export const gymTracks = [
     clinic('vanish', 'Derivadas somem no tempo', 'Uma RNN escalar tem Jacobianas medidas em torno de 0,4 por passo. Ela aprende relações próximas, porém a derivada do último estado em relação ao primeiro cai para cerca de 10⁻⁸ em 20 passos. Qual intervenção trata a causa?',
       ['Aplicar clipping para encurtar todo gradiente.', 'Testar uma célula com caminho de memória e portão de esquecimento inicialmente próximo de 1.', 'Reduzir a magnitude de todas as Jacobianas abaixo de 0,4.'], 1,
       ['A derivada é um produto. Calcule mentalmente 0,4 × 0,4.', 'Clipping limita magnitudes grandes. O gargalo aqui é a contração.'],
-      ['A cadeia contém aproximadamente 0,4²⁰.', 'Um caminho direto da célula com fatores perto de 1 preserva derivações por mais passos.', 'Compare com a RNN original nas mesmas sequências, monitorando norma de gradiente por distância.']),
+      ['A cadeia contém aproximadamente 0,4²⁰.', 'Um caminho direto da célula com fatores perto de 1 preserva derivadas por mais passos.', 'Compare com a RNN original nas mesmas sequências, monitorando norma de gradiente por distância.']),
   ] },
   { id: 'deducoes', title: 'Papel e caneta', topics: 'Ordene os passos de duas deduções e confira a justificativa de cada passagem.', challenges: [
     deduction('sigmoid-mse', 'Por que o MSE com sigmoide satura?', 'Ordene as linhas desde a derivação da ativação até a conclusão sobre o gradiente.',
