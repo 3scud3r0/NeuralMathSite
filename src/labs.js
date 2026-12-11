@@ -17,6 +17,7 @@ function plane(limit = 5, spacing = 1) {
   const factor = 120 / limit;
   const point = ([x, y]) => [width / 2 + x * factor, height / 2 - y * factor];
   const coords = (p) => point(p).join(',');
+  const fromSvg = (x, y) => [(x - width / 2) / factor, (height / 2 - y) / factor];
   const xLimit = Math.floor(((width / 2 - 12) / factor) / spacing);
   const yLimit = Math.floor(((height / 2 - 12) / factor) / spacing);
   let grid = '';
@@ -32,6 +33,9 @@ function plane(limit = 5, spacing = 1) {
   }
 
   return {
+    fromSvg,
+    handle: (p, key, color = 'violet') => `<circle cx="${point(p)[0]}" cy="${point(p)[1]}" r="9"
+      class="plot-handle ${color}" data-grab="${key}"/>`,
     line: (a, b, cls = '') => `<path d="M${coords(a)}L${coords(b)}" class="${cls}"/>`,
     path: (points, cls, close = false) => `<path d="M${points.map(coords).join('L')}${close ? 'Z' : ''}" class="${cls}"/>`,
     circle: (p, cls, size = 4) => `<circle cx="${point(p)[0]}" cy="${point(p)[1]}" r="${size}" class="${cls}"/>`,
@@ -76,18 +80,22 @@ function vectorPlot({ ux, uy, vx, vy }) {
     graph: chart.svg(guide(u, 'violet dashed') + guide(v, 'mint dashed') + arc
       + chart.arrow(origin, u, 'violet', `u ${pair(u)}`)
       + chart.arrow(origin, v, 'mint', `v ${pair(v)}`, Math.hypot(ux - vx, uy - vy) < 1 ? -26 : 0)
-      + chart.circle(origin, 'origin', 3.5), `Vetores u ${pair(u)} e v ${pair(v)} no plano cartesiano`),
+      + chart.circle(origin, 'origin', 3.5) + chart.handle(u, 'u') + chart.handle(v, 'v', 'mint'), `Vetores u ${pair(u)} e v ${pair(v)} no plano cartesiano`),
     stats: [
       ['NORMA L1 DE U', number(Math.abs(ux) + Math.abs(uy)), 'Norma'],
       ['NORMA L2 DE U', number(normU), 'Norma'],
       ['PRODUTO INTERNO', number(inner), 'Produto interno'],
       ['COSSENO', cosine === null ? 'Indefinido' : number(cosine), 'Similaridade por cosseno'],
     ],
+    interaction: { instruction: 'Arraste as pontas de u e v no plano.', at(key, x, y) {
+      const [a, b] = chart.fromSvg(x, y);
+      return { [key + 'x']: a, [key + 'y']: b };
+    } },
     note: cosine === null ? 'O cosseno fica indefinido quando um comprimento é zero.' : `Ângulo entre as setas: ${number(Math.acos(cosine) * 180 / Math.PI)}°.`,
   };
 }
 
-function matrixPlot(matrix) {
+function matrixPlot(matrix, variant) {
   const chart = plane(4);
   const transformed = (points) => points.map(point => multiply(matrix, point));
   let grid = '';
@@ -95,11 +103,19 @@ function matrixPlot(matrix) {
     grid += chart.path(transformed([[i, -2], [i, 2]]), 'transformed-grid');
     grid += chart.path(transformed([[-2, i], [2, i]]), 'transformed-grid');
   }
+  const handles = variant === 'shear' ? [2] : variant === 'rotation' ? [1] : [1, 2];
   return {
+    interaction: { instruction: 'Arraste a ponta do eixo transformado.', at(key, x, y) {
+      const [a, b] = chart.fromSvg(x, y);
+      if (variant === 'rotation') return { theta: Math.atan2(b, a) * 180 / Math.PI };
+      if (variant === 'shear') return { k: a };
+      return key === '1' ? { x: a } : { y: b };
+    } },
     graph: chart.svg(chart.path(square, 'original', true) + grid
       + chart.path(transformed(square), 'region violet', true)
       + chart.arrow(cross[0], multiply(matrix, cross[1]), 'violet', 'Ae₁')
-      + chart.arrow(cross[0], multiply(matrix, cross[2]), 'mint', 'Ae₂'), 'Malha e quadrado transformados'),
+      + chart.arrow(cross[0], multiply(matrix, cross[2]), 'mint', 'Ae₂')
+      + handles.map(key => chart.handle(multiply(matrix, cross[key]), String(key), key === 1 ? 'violet' : 'mint')).join(''), 'Malha e quadrado transformados'),
     stats: [
       ['1ª LINHA', pair(matrix[0])], ['2ª LINHA', pair(matrix[1])],
       ['IMAGEM DE (2; 1)', pair(multiply(matrix, [2, 1]))],
@@ -116,7 +132,11 @@ function eigenPlot({ theta, stretching }) {
   return {
     graph: chart.svg(chart.line(scale(q, -3), scale(q, 3), 'violet dashed')
       + chart.arrow([0, 0], aq, 'mint', 'Aq', -15)
-      + chart.arrow([0, 0], q, 'violet', 'q'), 'Direção original e direção transformada'),
+      + chart.arrow([0, 0], q, 'violet', 'q') + chart.handle(q, 'angle'), 'Direção original e direção transformada'),
+    interaction: { instruction: 'Arraste a direção inicial q.', at(_key, x, y) {
+      const [a, b] = chart.fromSvg(x, y);
+      return { theta: Math.atan2(b, a) * 180 / Math.PI };
+    } },
     stats: [['DIREÇÃO', `${theta}°`], ['IMAGEM Aq', pair(aq)], ['MESMA RETA?', collinear ? 'Sim' : 'Não', 'Autovetor'], ['FATOR λ', collinear ? number(dot(q, aq)) : '—', 'Autovalor']],
   };
 }
@@ -157,8 +177,14 @@ function pcaPlot({ theta, noise }) {
       + chart.circle(p, 'violet') + chart.circle(projected, 'mint', 3);
   }).join('');
   return {
-    graph: chart.svg(chart.line(scale(q, -4), scale(q, 4), 'axis-direction') + pointsPlot, 'Pontos e suas projeções sobre uma reta variável'),
+    graph: chart.svg(chart.line(scale(q, -4), scale(q, 4), 'axis-direction') + pointsPlot
+      + chart.handle(scale(q, 3.6), 'direction', 'mint'), 'Pontos e suas projeções sobre uma reta variável'),
     stats: [['DIREÇÃO', `${theta}°`], ['VARIÂNCIA CAPTURADA', number(variance), 'PCA'], ['PROPORÇÃO', `${number(100 * variance / total)}%`], ['ERRO QUADRÁTICO MÉDIO', number(total - variance)]],
+    interaction: { instruction: 'Gire a reta pela ponta verde.', at(_key, x, y) {
+      const [a, b] = chart.fromSvg(x, y);
+      const angle = Math.atan2(b, a) * 180 / Math.PI;
+      return { theta: angle < 0 ? angle + 180 : angle };
+    } },
     note: 'Busque o ângulo de maior variância capturada. As linhas tracejadas mostram o erro de reconstrução.',
   };
 }
@@ -171,7 +197,11 @@ function derivativePlot({ x, h }) {
     graph: chart.svg(chart.path(range(81, i => { const t = -3 + i * .075; return [t, t * t]; }), 'curve violet')
       + chart.line([x - 2, a[1] - 4 * x], [x + 2, a[1] + 4 * x], 'mint curve')
       + chart.path([a, [b[0], a[1]], b, a], 'violet dashed')
-      + chart.circle(a, 'violet', 5) + chart.circle(b, 'mint', 5), 'Parábola com reta tangente e triângulo secante'),
+      + chart.handle(a, 'x') + chart.handle(b, 'h', 'mint'), 'Parábola com reta tangente e triângulo secante'),
+    interaction: { instruction: 'Arraste o ponto roxo para mudar x ou o verde para mudar h.', at(key, px, py) {
+      const [nextX] = chart.fromSvg(px, py);
+      return key === 'x' ? { x: nextX } : { h: nextX - x };
+    } },
     stats: [['VALOR DE x', number(x)], ['DESLOCAMENTO h', number(h)], ['INCLINAÇÃO MÉDIA', number(2 * x + h)], ['DERIVADA', number(2 * x), 'Derivada']],
   };
 }
@@ -182,8 +212,12 @@ function gradientPlot({ x, y, eta }) {
   const next = [x - eta * gradient[0], y - eta * gradient[1]];
   const contours = range(5, i => chart.path(range(73, j => scale(unit(j * 5), (i + 1) * .8)), 'contour', true)).join('');
   return {
-    graph: chart.svg(contours + chart.circle([0, 0], 'origin') + chart.circle([x, y], 'violet', 6)
-      + chart.arrow([x, y], next, 'mint', 'novo'), 'Curvas de nível e passo de descida na perda'),
+    graph: chart.svg(contours + chart.circle([0, 0], 'origin')
+      + chart.arrow([x, y], next, 'mint', 'novo') + chart.handle([x, y], 'start'), 'Curvas de nível e passo de descida na perda'),
+    interaction: { instruction: 'Arraste o ponto inicial na paisagem.', at(_key, px, py) {
+      const [x, y] = chart.fromSvg(px, py);
+      return { x, y };
+    } },
     stats: [['GRADIENTE', pair(gradient), 'Gradiente'], ['PRÓXIMO PONTO', pair(next)], ['PERDA ANTES', number(x ** 2 + y ** 2)], ['PERDA DEPOIS', number(dot(next, next))]],
     note: 'Um passo grande pode ultrapassar o mínimo. Experimente η maior que 1.',
   };
@@ -233,11 +267,11 @@ export const labs = {
   ], draw: vectorPlot }],
   matrizes: [
     { title: 'Rotação', groups: [['Rotação', 'violet', [control('theta', 'Ângulo (°)', -180, 180, 1, 25)]]],
-      draw: ({ theta }) => { const [c, s] = unit(theta); return matrixPlot([[c, -s], [s, c]]); } },
+      draw: ({ theta }) => { const [c, s] = unit(theta); return matrixPlot([[c, -s], [s, c]], 'rotation'); } },
     { title: 'Escala', groups: [['Escala', 'violet', [control('x', 'Fator horizontal', -2, 2, .1, 1.5), control('y', 'Fator vertical', -2, 2, .1, .8)]]],
-      draw: ({ x, y }) => matrixPlot([[x, 0], [0, y]]) },
+      draw: ({ x, y }) => matrixPlot([[x, 0], [0, y]], 'scale') },
     { title: 'Cisalhamento', groups: [['Cisalhamento', 'violet', [control('k', 'Fator horizontal', -2, 2, .1, .8)]]],
-      draw: ({ k }) => matrixPlot([[1, k], [0, 1]]) },
+      draw: ({ k }) => matrixPlot([[1, k], [0, 1]], 'shear') },
   ],
   decomposicoes: [
     { title: 'Autovetores', groups: [['Direção e escala', 'violet', [control('theta', 'Ângulo (°)', -180, 180, 1, 30), control('stretching', 'Escala horizontal', -3, 3, .1, 2)]]], draw: eigenPlot },

@@ -38,7 +38,7 @@ export const lessons = {
         $$u\cdot v=\sum_{i=1}^d u_i v_i,\qquad \cos\theta=\frac{u\cdot v}{\|u\|_2\|v\|_2}$$
         <p><span class="symbol" tabindex="0" data-tip="Abertura entre as duas setas.">\(\theta\)</span> é o ângulo entre os vetores. Cosseno 1 indica a mesma direção, 0 indica perpendicularidade e −1 indica direções opostas. Se um vetor for nulo, a divisão fica indefinida.</p>` },
     ],
-    code: { text: 'Um neurônio calcula um produto interno entre a entrada x e os pesos w, depois soma o viés b. Em um sistema de busca semântica, vetores normalizados têm comprimento 1 e seu produto interno já é a similaridade por cosseno.', sample: 'const z = x.reduce((total, xi, i) => total + xi * w[i], b);' },
+    code: { text: 'Um neurônio calcula um produto interno entre a entrada x e os pesos w, depois soma o viés b. Em um sistema de busca semântica, vetores normalizados têm comprimento 1 e seu produto interno já é a similaridade por cosseno.' },
     gate: {
       prompt: 'Considere u = (−3, 4) e v = (1, 0). Calcule as duas normas de u, o produto interno e o cosseno.',
       fields: [
@@ -69,7 +69,7 @@ export const lessons = {
         $$R_\theta=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix},\quad S=\begin{bmatrix}s_x&0\\0&s_y\end{bmatrix},\quad H=\begin{bmatrix}1&k\\0&1\end{bmatrix}$$
         <p>\(R_\theta\) gira pelo ângulo \(\theta\). \(S\) escala os eixos pelos fatores \(s_x\) e \(s_y\). \(H\) faz ${term('Cisalhamento')} horizontal pelo fator \(k\). Se \(p\) for um vetor-coluna de entrada e \(A\) uma dessas matrizes, \(Ap\) é o ponto transformado.</p>` },
     ],
-    code: { text: 'Com exemplos nas linhas de X e pesos nas linhas de W (uma linha por neurônio), uma camada densa calcula XWᵀ. Cada célula da saída é o produto interno de um exemplo com os pesos de um neurônio, mais seu viés.', sample: 'const output = X.map(x => W.map((w, j) =>\n  x.reduce((sum, xi, i) => sum + xi * w[i], b[j])));' },
+    code: { text: 'Com exemplos nas linhas de X e pesos nas linhas de W (uma linha por neurônio), uma camada densa calcula XWᵀ. Cada célula da saída é o produto interno de um exemplo com os pesos de um neurônio, mais seu viés.' },
     gate: {
       prompt: 'Gire (2, 1) em 90° no sentido anti-horário. Depois, aplique um cisalhamento horizontal de fator 2 ao ponto girado.',
       fields: [
@@ -102,7 +102,7 @@ export const lessons = {
         <p>\(x_i\) é uma observação, \(\mu\) é a média, \(q\) é unitário, \(z_i\) é o escore, \(\hat x_i\) é a reconstrução e \(X_c\) contém as \(n\) observações centralizadas. A matriz \(C\) guarda covariâncias, usando a convenção de dividir por \(n\). Como \(z=X_cq\), a variância é \(z^\top z/n=(X_c q)^\top(X_c q)/n=q^\top Cq\).</p>
         <p>No ${term('PCA')}, escreva \(q=\sum_j a_j v_j\) na base ortonormal dos autovetores \(v_j\) de \(C\). Vale \(\sum_j a_j^2=1\). Como \(Cv_j=\lambda_jv_j\) e os produtos entre autovetores distintos são zero, \(q^\top Cq=\sum_j a_j^2\lambda_j\). Essa média ponderada nunca supera o maior autovalor e o atinge ao escolher seu autovetor. Pela SVD de \(X_c\), as mesmas direções aparecem em \(V\) e as variâncias são \(\sigma_j^2/n\), em que \(\sigma_j\) são os valores singulares.</p>` },
     ],
-    code: { text: 'Para comprimir uma camada linear W, preserve k valores singulares e implemente duas camadas menores em sequência. A primeira reduz a dimensão para k e a segunda expande para a dimensão de saída.', sample: 'const matvec = (A, v) => A.map(row =>\n  row.reduce((sum, a, i) => sum + a * v[i], 0));\nconst latent = matvec(VtK, x);\nconst output = matvec(UK, latent.map((value, j) => sigmaK[j] * value));' },
+    code: { text: 'Para comprimir uma camada linear W, preserve k valores singulares e implemente duas camadas menores em sequência. A primeira reduz a dimensão para k e a segunda expande para a dimensão de saída.' },
     gate: {
       prompt: 'As observações (1, 0) e (3, 0) estão alinhadas horizontalmente. Com a convenção de dividir por n, encontre a variância na primeira direção principal. Quantas dimensões são suficientes para reconstruir os dados exatamente?',
       fields: [
@@ -135,7 +135,7 @@ export const lessons = {
         $$z=wx,\qquad L=(z-t)^2,\qquad \frac{\partial L}{\partial x}=\frac{\partial L}{\partial z}\frac{\partial z}{\partial x}=2(z-t)w$$
         <p>\(t\) é o alvo. A ${term('Regra da cadeia')} combina a taxa de mudança da perda em relação a \(z\) com a taxa de mudança de \(z\) em relação a \(x\). Para compor duas funções vetoriais, multiplique as Jacobianas na ordem \(J_{G\circ F}=J_G(F(p))J_F(p)\), em que \(G\circ F\) aplica \(F\) primeiro e \(G\) depois. Cada soma na multiplicação combina caminhos que passam por saídas intermediárias diferentes.</p>` },
     ],
-    code: { text: 'No treinamento, a passagem backward calcula em ordem inversa as derivadas locais. O gradiente do peso multiplica a sensibilidade da perda em z pela entrada x.', sample: 'const z = w * x;\nconst dLdz = 2 * (z - target);\nconst dLdw = dLdz * x;\nw -= learningRate * dLdw;' },
+    code: { text: 'No treinamento, a passagem backward calcula em ordem inversa as derivadas locais. O gradiente do peso multiplica a sensibilidade da perda em z pela entrada x.' },
     gate: {
       prompt: 'Use x = 2, w = 3 e alvo t = 2. Calcule a taxa da perda em relação a z = wx e depois a taxa em relação ao peso w.',
       fields: [

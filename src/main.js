@@ -1,8 +1,10 @@
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/newsreader';
 import 'katex/dist/katex.min.css';
 import renderMath from 'katex/contrib/auto-render';
 import './style.css';
+import './course.css';
 import { acts } from './curriculum.js';
 import { glossary as foundationsGlossary, lessons as foundations } from './lessons.js';
 import { labs as foundationLabs, number } from './labs.js';
@@ -10,6 +12,14 @@ import { advancedGlossary, advancedLessons } from './advanced-lessons.js';
 import { advancedLabs } from './advanced-labs.js';
 import { challengeIds, gymIndex, mountGym } from './gym.js';
 import { symbols } from './symbols.js';
+import { deeperMath } from './deeper-math.js';
+import { investigations } from './guides.js';
+import { bindInvestigation, investigationMarkup } from './investigation.js';
+import { bindPlotPointer } from './plot-interaction.js';
+import { bindEditor, codeEditor } from './python-editor.js';
+import { pythonExamples } from './python-examples.js';
+import { bindResearch, researchMarkup } from './research.js';
+import { bindPreparation, preparationMarkup } from './preparation.js';
 
 const glossary = { ...foundationsGlossary, ...advancedGlossary };
 const lessons = { ...foundations, ...advancedLessons };
@@ -43,11 +53,11 @@ const publishedLessons = act => act.lessons.filter(([id]) => Object.hasOwn(lesso
 const sandboxId = act => act.id === 1 ? 'sandbox' : `sandbox-${act.id}`;
 const findSandbox = id => acts.find(act => act.sandbox && publishedLessons(act).length && sandboxId(act) === id);
 const findLessonAct = id => acts.find(act => act.lessons.some(([key]) => key === id));
-const firstLesson = publishedLessons(acts[0])[0][0];
 const route = (id) => '#/' + id;
+let disposeEditor;
 const routeId = () => {
   const id = location.hash.slice(2);
-  return Object.hasOwn(lessons, id) || findSandbox(id) || id === 'ginasio' || acts.some(act => id === `ato-${act.id}`) ? id : firstLesson;
+  return Object.hasOwn(lessons, id) || findSandbox(id) || ['ginasio', 'inicio', 'projeto', 'preparacao'].includes(id) || acts.some(act => id === `ato-${act.id}`) ? id : 'inicio';
 };
 
 function loadState() {
@@ -88,14 +98,16 @@ function progress(act) {
 
 function sidebar(id, studyAct) {
   return `<aside id="sidebar" class="sidebar">
-    <a href="${route(firstLesson)}" class="brand" aria-label="NeuralMath, início">
+    <a href="${route('inicio')}" class="brand" aria-label="NeuralMath, início">
       <span class="brand-icon">${icon('logo', 23)}</span>
       <span><strong>Neural<span>Math</span></strong><small>MATEMÁTICA PARA IA</small></span>
     </a>
     <div class="sidebar-body">
       <div class="progress-card">${progress(studyAct ?? acts[0])}</div>
       <nav aria-label="Trilha de estudos">
+        <a class="home-link ${id === 'inicio' ? 'is-current' : ''}" href="${route('inicio')}">${icon('book', 15)} Visão geral</a>
         <div class="nav-label">TRILHA DE ESTUDOS</div>
+        <a class="prep-link ${id === 'preparacao' ? 'is-current' : ''}" href="${route('preparacao')}">Preparação em Python ${icon('chevron', 14)}</a>
         ${acts.map(act => {
           const available = publishedLessons(act);
           const expanded = (studyAct ?? acts[0]) === act && available.length > 0;
@@ -114,6 +126,7 @@ function sidebar(id, studyAct) {
             </div>` : ''}
           </div>`;
         }).join('')}
+        <a class="project-link ${id === 'projeto' ? 'is-current' : ''}" href="${route('projeto')}">${icon('code', 17)}<span>Projeto em Python</span></a>
         <a class="gym-link ${id === 'ginasio' ? 'is-current' : ''}" href="${route('ginasio')}">${icon(gymUnlocked() ? 'spark' : 'lock', 17)}<span>Ginásio de Pós-Desafios</span></a>
       </nav>
     </div>
@@ -135,20 +148,21 @@ function sectionHeading(index, title, extra = '') {
   return `<div class="section-heading"><span class="step-number">${String(index).padStart(2, '0')}</span><h2>${title}</h2>${extra}</div>`;
 }
 
-function labMarkup(title, intro) {
+function labMarkup(title, intro, guide) {
   return `<div class="lab-card">
     <div class="lab-heading"><div><h3>${title}</h3><p>${intro}</p></div>
       <button type="button" class="secondary-button reset-button">${icon('reset', 14)} <span>Redefinir</span></button></div>
     <div class="mode-tabs" hidden></div>
     <div class="lab-content">
       <div class="plot-frame">
-        <div class="plot-caption"><span>${icon('chart', 14)} Visualização</span><span class="live-label"><i></i> AO VIVO</span></div>
+        <div class="plot-caption"><span>${icon('chart', 14)} Visualização</span><span class="plot-instruction"></span></div>
         <div class="plot"></div>
       </div>
       <div class="parameters"><h4>${icon('sliders', 15)} Parâmetros</h4><div class="controls"></div></div>
     </div>
     <dl class="stats"></dl>
     <p class="lab-note"></p>
+    ${guide ? investigationMarkup(guide) : ''}
   </div>`;
 }
 
@@ -156,6 +170,7 @@ function markupLesson(id) {
   const lesson = lessons[id];
   const act = findLessonAct(id);
   const index = act.lessons.findIndex(([key]) => key === id);
+  const depth = deeperMath[id];
   const nextLesson = act.lessons[index + 1];
   const next = nextLesson ?? (act.sandbox ? [sandboxId(act), 'Laboratório Livre'] : null);
   return `
@@ -170,14 +185,20 @@ function markupLesson(id) {
     </section>
     <section class="section-block">
       ${sectionHeading(2, 'Laboratório visual')}
-      ${labMarkup(lesson.labTitle, lesson.labIntro)}
+      ${labMarkup(lesson.labTitle, lesson.labIntro, investigations[id])}
     </section>
     <section class="section-block worked">
       ${sectionHeading(3, 'Números na mão → fórmula')}
       <div class="learning-card">
         ${lesson.worked.map(block => `<article><h3>${block.title}</h3>${block.html}</article>`).join('')}
-        <article class="code-example"><h3>${icon('code')} Da matemática ao código</h3><p>${lesson.code.text}</p>
-          <pre><code>${lesson.code.sample.replaceAll('&', '&amp;').replaceAll('<', '&lt;')}</code></pre></article>
+        <article class="deep-study">
+          <h3>${depth.title}</h3>
+          ${depth.body}
+          <div class="reading-note"><strong>Leia com uma pergunta</strong><p>${depth.reading}</p>
+            <a href="${depth.url}" target="_blank" rel="noopener noreferrer">${depth.paper} ↗</a></div>
+        </article>
+        <article class="code-example"><h3>${icon('code')} Da matemática ao Python</h3><p>${lesson.code.text}</p>
+          ${codeEditor(pythonExamples[id])}</article>
       </div>
     </section>
     <section class="section-block">
@@ -198,7 +219,7 @@ function markupLesson(id) {
 
 function markupSandbox(act) {
   const nextAct = acts[acts.indexOf(act) + 1];
-  const [nextId, nextTitle] = nextAct?.lessons[0] ?? ['ginasio', 'Ginásio de Pós-Desafios'];
+  const [nextId, nextTitle] = nextAct?.lessons[0] ?? ['projeto', 'Projeto em Python'];
   return `<div class="hero"><div class="eyebrow"><span class="eyebrow-dot"></span> ATO ${act.id}</div><h1>Laboratório Livre</h1>
     <p>Compare os modelos deste ato e explore os parâmetros no seu ritmo.</p></div>
     <div class="sandbox-controls"><label for="sandbox-model">Modelo</label><select id="sandbox-model">
@@ -209,7 +230,61 @@ function markupSandbox(act) {
     </footer>`;
 }
 
+function markupHome() {
+  const next = allLessonIds.find(id => !completed.has(id));
+  const start = next ?? 'projeto';
+  return `<div class="home-hero">
+    <div class="home-hero-content">
+      <span class="home-kicker"><i></i> CURRÍCULO INTERATIVO EM PYTHON</span>
+      <h1>A matemática por trás das redes neurais</h1>
+      <p>Parta da geometria e da probabilidade, escreva o backward à mão e chegue a um experimento que você consegue reproduzir, questionar e ampliar.</p>
+      <div class="home-actions"><a class="primary-button" href="${route(start)}">${completed.size && next ? 'Continuar a trilha' : next ? 'Começar por vetores' : 'Abrir o projeto'} ${icon('arrow', 18)}</a>
+        <a class="home-secondary" href="${route('projeto')}">Ver projeto em Python</a></div>
+    </div>
+    <div class="home-demo">
+      <div class="home-demo-heading"><span>${icon('chart', 16)} Direção e escala</span>
+        <strong>Cosseno <output class="home-metric"></output></strong></div>
+      <div class="plot"></div>
+      <div class="home-demo-controls"><button type="button" data-example="0" aria-pressed="true">Mesmo sentido</button>
+        <button type="button" data-example="1" aria-pressed="false">Sentido oposto</button></div>
+    </div>
+  </div>
+  <section class="course-path">
+    <div class="course-path-heading"><div><h2>Escolha seu ponto de partida</h2>
+      <p>Comece pela <a href="${route('preparacao')}">preparação em Python</a> se quiser revisar a sintaxe e a notação. O Ginásio abre após os 15 portões de domínio.</p></div>
+      <span>${completed.size}/${allLessonIds.length} concluídas</span>
+    </div>
+    <div class="course-acts">${acts.map(act => {
+      const total = act.lessons.filter(([key]) => completed.has(key)).length;
+      return `<a class="course-act" href="${route('ato-' + act.id)}">
+        <span class="course-act-index">ATO ${act.id}</span><h3>${act.title}</h3>
+        <p>${act.lessons.map(([, label]) => label).join(' · ')}</p>
+        <span class="course-act-end">${total} de ${act.lessons.length} lições ${icon('arrow', 16)}</span>
+      </a>`;
+    }).join('')}</div>
+  </section>`;
+}
+
+function bindHome() {
+  const demo = app.querySelector('.home-demo');
+  const examples = [{ ux: 2, uy: 3, vx: 1, vy: 1.5 }, { ux: 2, uy: 3, vx: -1, vy: -1.5 }];
+  function show(index) {
+    const view = labs.vetores[0].draw(examples[index]);
+    demo.querySelector('.plot').innerHTML = view.graph;
+    for (const handle of demo.querySelectorAll('[data-grab]')) handle.remove();
+    demo.querySelector('.home-metric').value = view.stats[3][1];
+    for (const button of demo.querySelectorAll('button')) button.setAttribute('aria-pressed', Number(button.dataset.example) === index);
+  }
+  demo.querySelector('.home-demo-controls').addEventListener('click', ({ target }) => {
+    if (target.matches('button')) show(Number(target.dataset.example));
+  });
+  show(0);
+}
+
 function markupOverview(id) {
+  if (id === 'inicio') return markupHome();
+  if (id === 'projeto') return researchMarkup();
+  if (id === 'preparacao') return preparationMarkup();
   if (id === 'ginasio') {
     return `<div class="hero"><div class="eyebrow">${icon(gymUnlocked() ? 'spark' : 'lock', 16)} TREINO DE PESQUISA</div>
       <h1>Ginásio de Pós-Desafios</h1>
@@ -225,7 +300,7 @@ function markupOverview(id) {
 
 function updateTheme() {
   document.documentElement.dataset.theme = state.theme;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#171522' : '#faf9fd';
+  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#101d26' : '#f3f7f7';
   const button = document.querySelector('.theme-button');
   const label = state.theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro';
   button.innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 18);
@@ -233,12 +308,14 @@ function updateTheme() {
   button.title = label;
 }
 
-function bindLab(card, variants) {
+function bindLab(card, variants, guide) {
   const tabs = card.querySelector('.mode-tabs');
   const controls = card.querySelector('.controls');
   const note = card.querySelector('.lab-note');
   const stats = card.querySelector('.stats');
   const plot = card.querySelector('.plot');
+  const instruction = card.querySelector('.plot-instruction');
+  let interaction;
   let mode = 0;
   const initialValues = (variant) => Object.fromEntries(variant.groups.flatMap(([, , items]) => items.map(item => [item.key, item.value])));
   const values = variants.map(initialValues);
@@ -246,10 +323,14 @@ function bindLab(card, variants) {
   function draw() {
     const rendered = variants[mode].draw(values[mode]);
     plot.innerHTML = rendered.graph;
+    interaction = rendered.interaction;
+    instruction.textContent = interaction?.instruction ?? '';
+    plot.classList.toggle('interactive-plot', Boolean(interaction));
     stats.innerHTML = rendered.stats.map(([title, result, definition]) => `<div class="stat">
       <dt ${glossary[definition] ? `tabindex="0" data-tip="${glossary[definition]}"` : ''}>${title}</dt><dd>${result}</dd></div>`).join('');
     note.textContent = rendered.note || '';
     note.hidden = !rendered.note;
+    return rendered.stats;
   }
 
   function updateControls() {
@@ -267,25 +348,50 @@ function bindLab(card, variants) {
     input.style.setProperty('--fill', `${percent}%`);
   }
 
+  function activate(index) {
+    mode = index;
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', Number(tab.dataset.mode) === mode);
+    updateControls();
+    return draw();
+  }
+
   if (variants.length > 1) {
     tabs.hidden = false;
     tabs.innerHTML = variants.map((variant, i) => `<button type="button" data-mode="${i}" aria-pressed="${i === mode}">${variant.title}</button>`).join('');
     tabs.addEventListener('click', event => {
       const button = event.target.closest('button');
-      if (!button) return;
-      mode = Number(button.dataset.mode);
-      for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab === button);
-      updateControls();
-      draw();
+      if (button) activate(Number(button.dataset.mode));
     });
   }
 
-  controls.addEventListener('input', event => {
-    const input = event.target;
+  function record(input) {
     values[mode][input.name] = input.valueAsNumber;
     input.nextElementSibling.value = number(input.valueAsNumber);
     setSliderFill(input);
+  }
+
+  controls.addEventListener('input', event => {
+    record(event.target);
     draw();
+  });
+
+  bindPlotPointer(plot, () => interaction, updates => {
+    for (const [key, value] of Object.entries(updates)) {
+      const input = controls.querySelector(`input[name="${key}"]`);
+      if (!input) continue;
+      const step = Number(input.step);
+      const [min, max] = [Number(input.min), Number(input.max)];
+      const quantized = min + Math.round((value - min) / step) * step;
+      input.value = String(Math.min(max, Math.max(min, Number(quantized.toFixed(8)))));
+      record(input);
+    }
+    draw();
+  });
+
+  if (guide) bindInvestigation(card.querySelector('.investigation'), guide, (title, overrides) => {
+    const index = variants.findIndex(variant => variant.title === title);
+    values[index] = { ...initialValues(variants[index]), ...overrides };
+    return activate(index);
   });
   card.querySelector('.reset-button').addEventListener('click', () => {
     values[mode] = initialValues(variants[mode]);
@@ -355,7 +461,10 @@ function render({ focus = false } = {}) {
   const act = acts.find(entry => id === `ato-${entry.id}`);
   const sandbox = findSandbox(id);
   const studyAct = sandbox ?? findLessonAct(id) ?? act;
-  const title = lessons[id]?.title ?? act?.title ?? (sandbox ? 'Laboratório Livre' : 'Ginásio de Pós-Desafios');
+  const sectionTitles = { inicio: 'Visão geral', projeto: 'Projeto em Python', preparacao: 'Preparação em Python', ginasio: 'Ginásio de Pós-Desafios' };
+  const title = lessons[id]?.title ?? act?.title ?? (sandbox ? 'Laboratório Livre' : sectionTitles[id]);
+  disposeEditor?.();
+  disposeEditor = undefined;
   document.title = `${title} · NeuralMath`;
   app.innerHTML = `${sidebar(id, studyAct)}<div class="mobile-overlay" hidden></div><div class="workspace">
     ${header(title, studyAct ? `Ato ${studyAct.id} · ${studyAct.title}` : 'Trilha de estudos')}
@@ -379,7 +488,8 @@ function render({ focus = false } = {}) {
       math.tabIndex = 0;
       math.dataset.tip = definition;
     }
-    bindLab(html.querySelector('.lab-card'), labs[id]);
+    bindLab(html.querySelector('.lab-card'), labs[id], investigations[id]);
+    disposeEditor = bindEditor(html.querySelector('.code-example'), { source: pythonExamples[id], filename: id + '.py' });
     bindGate(id);
   }
 
@@ -394,6 +504,9 @@ function render({ focus = false } = {}) {
     select.addEventListener('change', load);
     load();
   }
+  if (id === 'inicio') bindHome();
+  if (id === 'projeto') disposeEditor = bindResearch(app.querySelector('main'));
+  if (id === 'preparacao') disposeEditor = bindPreparation(app.querySelector('main'));
   if (id === 'ginasio' && gymUnlocked()) mountGym(app.querySelector('#gym'), gymCompleted, state.reports, save);
   if (focus) {
     window.scrollTo(0, 0);

@@ -1,8 +1,8 @@
 # NeuralMath
 
-Curso interativo em português para estudar a matemática das redes neurais, da álgebra linear à prática de pesquisa. A trilha tem cinco atos, 15 lições, 37 modos de laboratório em SVG e um Ginásio com 12 desafios.
+Curso interativo em português para entender a matemática das redes neurais, implementar os mecanismos em Python e testar hipóteses com experimentos reproduzíveis. São cinco atos, 15 lições, 37 modos de laboratório em SVG e um Ginásio com 12 desafios.
 
-## Executar
+## Executar o site
 
 Requer Node.js 20.19+ ou 22.12+. Validação feita com Node.js 24.
 
@@ -11,11 +11,13 @@ npm ci
 npm run dev -- --port 3000 --strictPort
 ```
 
-Gere a versão estática com `npm run build`. Sirva `dist` por HTTP ou rode `npm run preview` para verificar a compilação. A saída inclui código, fontes e KaTeX e roda sem API, login ou CDN. O progresso, o tema e os relatórios de ablação são locais ao navegador e à origem HTTP.
+Gere a versão estática com `npm run build` e sirva `dist` por HTTP. A compilação inclui KaTeX, fontes e o interpretador Pyodide com a biblioteca padrão do Python. O interpretador é carregado sob demanda e roda em um Web Worker. A aplicação funciona sem API, login ou CDN. O progresso, o tema e os relatórios das mini-missões pertencem ao navegador e à origem HTTP.
+
+A distribuição inclui os avisos de licença do [Pyodide](public/third-party/pyodide-license.txt) e do [CPython](public/third-party/python-license.txt). A versão do runtime e os links de código-fonte constam no [pacote Pyodide](https://github.com/pyodide/pyodide/tree/314.0.8).
 
 ## Publicar no GitHub Pages
 
-Em **Settings → Pages**, a origem de publicação deve ser **GitHub Actions**. O workflow valida a compilação nos PRs e publica a pasta `dist` a cada atualização de `main`. O endereço é [3scud3r0.github.io/NeuralMathSite](https://3scud3r0.github.io/NeuralMathSite/).
+Em **Settings → Pages**, a origem deve ser **GitHub Actions**. O workflow valida a compilação nos PRs e publica `dist` a cada atualização da `main`. [Abrir o NeuralMath](https://3scud3r0.github.io/NeuralMathSite/)
 
 ## Percurso
 
@@ -27,22 +29,27 @@ Em **Settings → Pages**, a origem de publicação deve ser **GitHub Actions**.
 | 4 · Arquiteturas e viés indutivo | Kernel 2D móvel, equivariância e pooling. RNN, BPTT e portões LSTM. Consulta com atenção e comparação com um gargalo recorrente. |
 | 5 · Pesquisa e fronteira | Projeção, decodificação, amostragem latente e fundamentos de VAE. Leitura de artigos e ablações pareadas e reprodutíveis. |
 
-Cada lição começa com uma situação concreta, passa pelo laboratório e pelo exemplo numérico com formalização, e termina no portão. As respostas aceitam vírgula ou ponto decimal. O portão exige todos os itens corretos antes de registrar a conclusão. Cada ato tem um Laboratório Livre para revisitar seus simuladores. O Glossário Vivo define termos e símbolos ao passar o mouse ou focar com o teclado.
+A preparação em Python introduz índices, produtos, logaritmos e sementes. Em cada lição, o estudante lê uma situação, faz uma previsão, compara dois cenários do laboratório, acompanha exemplos e derivações, executa código Python editável e resolve um portão de domínio. As lições incluem uma leitura acadêmica com uma pergunta concreta. Em laboratórios com manipulação direta, arraste um ponto ou selecione a janela ou o token. Os controles por teclado continuam disponíveis.
+
+## Projeto em Python
+
+O projeto integra o percurso numa rede densa para classificar duas meias-luas. O aluno pode editar e executar o código no navegador ou baixar o arquivo e usar CPython 3.10 ou posterior. O script usa apenas a biblioteca padrão.
+
+```sh
+python3 python/research.py --intervention activation --epochs 120 --rate 0.5
+python3 python/research.py --intervention loss --epochs 60 --json
+python3 -m unittest discover -s python
+```
+
+A rede usa backward manual, SGD por minilotes e checagem numérica por diferenças centrais. O estudo compara ativação linear com tanh ou meia perda quadrática com entropia cruzada. Cada par compartilha dados, divisão, inicialização e orçamento. O checkpoint usa a validação, e a comparação reporta métricas de teste por semente. O relatório do navegador inclui fronteiras de decisão, curvas de perda, erro da checagem de gradientes e exportação JSON com a interpretação do estudante.
 
 ## Ginásio de Pós-Desafios
 
-Conclua as 15 lições para acessar as quatro trilhas.
-
-- **Do zero na mão**, quatro exercícios de completar expressões de multiplicação matricial, backward de camada densa, entropia cruzada e Adam. O verificador reconhece as formas previstas para cada lacuna sem executar código digitado.
-- **Clínica de modelos quebrados**, quatro diagnósticos com seleções guiadas por medições.
-- **Papel e caneta**, duas deduções ordenáveis sobre a saturação da sigmoide e a variância do PCA.
-- **Mini-missões de pesquisa**, duas ablações em três sementes pareadas que registram hipótese, parâmetros, evidência e justificativa. A aplicação verifica o sentido da diferença medida. A análise qualitativa usa uma rubrica de autoavaliação.
-
-Todos os desafios incluem dicas progressivas e gabarito comentado.
+O Ginásio abre depois dos 15 portões. Inclui quatro exercícios de implementação em Python, quatro diagnósticos, duas deduções ordenáveis e duas mini-missões com sementes pareadas. Os exercícios de implementação avaliam expressões Python em casos numéricos. Todos os desafios incluem dicas progressivas e gabarito comentado. Nas mini-missões, a aplicação confere a conclusão quantitativa e a rubrica orienta a justificativa aberta.
 
 ## Estrutura
 
-- `src/curriculum.js` mantém os atos e IDs estáveis. `src/lessons.js` e `src/advanced-lessons.js` definem as quatro camadas das lições. `src/symbols.js` reúne definições de símbolos por contexto.
-- `src/labs.js` e `src/advanced-labs.js` ligam parâmetros a desenhos SVG calculados e métricas. `src/math-models.js` contém as simulações reprodutíveis e cálculos reutilizados pelas missões.
-- `src/gym-content.js` define exercícios, dicas, critérios e soluções. `src/gym.js` implementa a interface, a validação e o registro de pares de experimentos.
-- `src/main.js` monta os componentes, rotas por fragmento e o estado `neuralmath:v1`. O formato preserva o progresso da primeira entrega. `src/style.css` reúne estilos responsivos e temas.
+- `src/lessons.js`, `src/advanced-lessons.js`, `src/deeper-math.js` e `src/guides.js` definem as aulas, derivações, leituras e experimentos.
+- `src/labs.js` e `src/advanced-labs.js` desenham os simuladores. `src/plot-interaction.js` liga gestos no SVG a controles acessíveis.
+- `src/python-editor.js` e `src/python-worker.js` executam exemplos de `src/python-examples.js` e o projeto `python/research.py`. `python/grade.py` verifica expressões do Ginásio.
+- `src/main.js` integra as rotas por fragmento, o tema e o progresso `neuralmath:v1`, mantendo os IDs das lições anteriores.
