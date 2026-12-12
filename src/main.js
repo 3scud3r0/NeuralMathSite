@@ -171,12 +171,12 @@ function progress(act) {
       <div class="progress-caption">${qty} de ${max} ${unit}</div>`;
   }
   const available = publishedLessons(act);
-  const count = available.filter(([id]) => completed.has(id)).length;
-  const percent = Math.round((count / available.length) * 100);
+  const completedInAct = available.filter(([id]) => completed.has(id)).length;
+  const percent = Math.round((completedInAct / available.length) * 100);
   const title = `Progresso do Ato ${act.id}`;
   return `<div class="progress-title"><span>${title}</span><strong>${percent}%</strong></div>
-    <progress value="${count}" max="${available.length}" aria-label="${title}"></progress>
-    <div class="progress-caption">${count} de ${available.length} lições no ato · ${completed.size}/${allLessonIds.length} na trilha</div>`;
+    <progress value="${completedInAct}" max="${available.length}" aria-label="${title}"></progress>
+    <div class="progress-caption">${completedInAct} de ${available.length} lições no ato · ${completed.size}/${allLessonIds.length} na trilha</div>`;
 }
 
 function sidebar(id, studyAct) {

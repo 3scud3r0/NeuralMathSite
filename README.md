@@ -76,3 +76,5 @@ Seis oficinas na biblioteca comparam PCA e classificação, ridge e estabilidade
 Em `pratica-pytorch.ipynb`, escreva as funções pedidas e execute os testes de cada exercício. O caderno tem dicas e soluções comentadas para seis tarefas. O notebook `jornada.ipynb` apresenta a versão integral executável em ordem. Para regenerar ambos, use Python 3.10 ou superior e `python3 scripts/notebook.py`.
 
 Execute `npm test` com Node 24 e Python 3.10+ para validar os simuladores, portões Python, fórmulas, exemplos de leitura, oficinas, gradientes e equivalência numérica com a referência PyTorch. A suíte padrão usa apenas a biblioteca padrão do Python e as dependências de `npm ci`.
+
+Depois da compilação, `npm run test:browser` verifica navegação móvel, rotas sob `/NeuralMathSite/`, retomada de progresso e execução local em Python. Usa Chrome ou Chromium instalado no sistema. Em outros caminhos, configure a variável `CHROME_PATH` com o executável.
