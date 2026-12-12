@@ -53,3 +53,16 @@ O Ginásio abre depois dos 15 portões. Inclui quatro exercícios de implementa�
 - `src/labs.js` e `src/advanced-labs.js` desenham os simuladores. `src/plot-interaction.js` liga gestos no SVG a controles acessíveis.
 - `src/python-editor.js` e `src/python-worker.js` executam exemplos de `src/python-examples.js` e o projeto `python/research.py`. `python/grade.py` verifica expressões do Ginásio.
 - `src/main.js` integra as rotas por fragmento, o tema e o progresso `neuralmath:v1`, mantendo os IDs das lições anteriores.
+
+## Jornada guiada e laboratórios
+
+A rota `#/jornada` organiza 35 etapas. A preparação matemática inclui quatro introduções, os dez portões dos três primeiros atos e dez capítulos de aprofundamento. O progresso dos portões antigos é aproveitado. A sequência prática inclui tensores, autograd, treino, mudança de distribuição, reforço e verificação de sequências. A oficina livre e a trilha original continuam acessíveis separadamente.
+
+- `#/espaco` usa Three.js para geometria e câmera com projeção no Canvas 2D. Arraste ou use as setas nas cinco cenas.
+- `#/pratica` traz 75 exercícios, incluindo 15 expressões avaliadas por Python. A revisão usa erros e consultas ao gabarito.
+- `#/construtor` gera programas reproduzíveis a partir do desenho e da configuração. O inspetor permite explorar pesos por época.
+- `#/memoria` ensina uma cabeça de atenção em uma tarefa de recuperação de cores e ablação de pesos.
+
+O navegador usa Pyodide com a biblioteca padrão. O PyTorch oficial roda no notebook `jornada.ipynb` em Colab ou Jupyter, ou pelo script `python/journey.py` em Python com PyTorch. Sem PyTorch, o script usa o cálculo manual. Para regenerar o notebook, execute `python3 scripts/notebook.py`. O relatório exportado como `jornada.json` pode ser importado nos capítulos de treino e refinamento com as mesmas dimensões do experimento padrão.
+
+A referência em `public/torch-reference.json` foi gerada com PyTorch 2.8.0 CPU, precisão dupla e semente 17. O teste `python/test_academy.py` compara todos os pesos, vieses e métricas obtidos à mão com cada checkpoint da referência. São dados sintéticos para diagnóstico, sem estimativa de desempenho em produção.

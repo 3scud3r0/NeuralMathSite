@@ -1,10 +1,17 @@
+import { count, practiceMarkup, bindPractice, isPractice, practiceFor } from './practice.js';
+import { journeyLinks, journeyTitle, journeyMarkup, bindJourney, journeyNext } from './journey.js';
+import { basics, basicsMarkup, bindBasics } from './basics.js';
+import { memoryMarkup, bindMemory } from './memory.js';
+import { builderMarkup, bindBuilder } from './builder.js';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/newsreader';
 import 'katex/dist/katex.min.css';
 import renderMath from 'katex/contrib/auto-render';
 import './style.css';
 import './course.css';
+import './academy.css';
+import { home } from './home.js';
+import { scenes, spatialPage, bindSpatial } from './spatial.js';
 import { acts } from './curriculum.js';
 import { glossary as foundationsGlossary, lessons as foundations } from './lessons.js';
 import { labs as foundationLabs, number } from './labs.js';
@@ -26,6 +33,14 @@ const lessons = { ...foundations, ...advancedLessons };
 const labs = { ...foundationLabs, ...advancedLabs };
 
 const glyphs = {
+  cube: '<path d="M12 2 2.8 7v10l9.2 5 9.2-5V7L12 2zm0 20V12M3 7l9 5 9-5M8 4.2l9 5"/>',
+  expand:'<path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/>',
+  play:'<path fill="currentColor" d="M7 4v16l13-8z"/>',
+  pause:'<path stroke-width="4" d="M8 5v14m8-14v14"/>',
+  move:'<path d="M2 12h20M12 2v20M5 9l-3 3 3 3M19 9l3 3-3 3M9 5l3-3 3 3m-6 14 3 3 3-3"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/>',
+  tasks:'<path d="m3 6 2 2 4-5M3 14l2 2 4-5m3-5h9m-9 8h9M3 21h18"/>',
+  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
   logo: '<path d="m3 9 7-4 10 5-6 9-11-4zM3 9l11 4 6-3M10 5l4 8v6"/><circle cx="3" cy="9" r="1.5"/><circle cx="10" cy="5" r="1.5"/><circle cx="20" cy="10" r="1.5"/><circle cx="14" cy="19" r="1.5"/>',
   book: '<path d="M12 6a7 7 0 0 0-9-2v14a8 8 0 0 1 9 2 8 8 0 0 1 9-2V4a7 7 0 0 0-9 2zm0 0v14"/>',
   chevron: '<path d="m9 18 6-6-6-6"/>',
@@ -55,22 +70,27 @@ const findSandbox = id => acts.find(act => act.sandbox && publishedLessons(act).
 const findLessonAct = id => acts.find(act => act.lessons.some(([key]) => key === id));
 const route = (id) => '#/' + id;
 let disposeEditor;
+const sceneIndex = id => id === 'espaco' ? 0 : scenes.findIndex((_,i) => id === 'espaco-' + i);
+const basicIndex=id=>basics.findIndex((_,i)=>id==='base-'+i);
 const routeId = () => {
   const id = location.hash.slice(2);
-  return Object.hasOwn(lessons, id) || findSandbox(id) || ['ginasio', 'inicio', 'projeto', 'preparacao'].includes(id) || acts.some(act => id === `ato-${act.id}`) ? id : 'inicio';
+  return journeyTitle(id) || basicIndex(id)>=0 || isPractice(id) || sceneIndex(id)>=0 || Object.hasOwn(lessons, id) || findSandbox(id) || ['memoria','construtor','ginasio', 'inicio', 'projeto', 'preparacao'].includes(id) || acts.some(act => id === `ato-${act.id}`) ? id : 'inicio';
 };
 
 function loadState() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey)) || {};
     return {
+      journey:Array.isArray(saved.journey)?saved.journey.filter(key=>journeyTitle(key)):[],
+      basics: Array.isArray(saved.basics)?saved.basics.filter(i=>Number.isInteger(i)&&basics[i]):[],
+      practice: Object.fromEntries(Object.entries(saved.practice??{}).filter(([,v])=>v&&typeof v==='object')),
       completed: Array.isArray(saved.completed) ? saved.completed.filter(id => allLessonIds.includes(id)) : [],
       theme: saved.theme === 'dark' ? 'dark' : 'light',
       gym: Array.isArray(saved.gym) ? saved.gym.filter(id => challengeIds.includes(id)) : [],
       reports: saved.reports && typeof saved.reports === 'object' && !Array.isArray(saved.reports) ? saved.reports : {},
     };
   } catch {
-    return { completed: [], theme: 'light', gym: [], reports: {} };
+    return { journey:[],basics:[],practice:{}, completed: [], theme: 'light', gym: [], reports: {} };
   }
 }
 
@@ -79,7 +99,7 @@ const completed = new Set(state.completed);
 const gymCompleted = new Set(state.gym);
 const save = () => {
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ theme: state.theme, completed: [...completed], gym: [...gymCompleted], reports: state.reports }));
+    localStorage.setItem(storageKey, JSON.stringify({ journey:state.journey, basics:state.basics,practice:state.practice, theme: state.theme, completed: [...completed], gym: [...gymCompleted], reports: state.reports }));
   } catch {
     // Keep the active session usable when browser storage is unavailable.
   }
@@ -87,6 +107,9 @@ const save = () => {
 const gymUnlocked = () => allLessonIds.every(id => completed.has(id));
 
 function progress(act) {
+  if(!act) return `<div class="progress-title"><span>Seu progresso</span><strong>${Math.round(100*completed.size/allLessonIds.length)}%</strong></div>
+    <progress value="${completed.size}" max="${allLessonIds.length}" aria-label="Progresso na trilha"></progress>
+    <div class="progress-caption">${completed.size} de ${allLessonIds.length} lições concluídas</div>`;
   const available = publishedLessons(act);
   const count = available.filter(([id]) => completed.has(id)).length;
   const percent = Math.round(count / available.length * 100);
@@ -100,17 +123,18 @@ function sidebar(id, studyAct) {
   return `<aside id="sidebar" class="sidebar">
     <a href="${route('inicio')}" class="brand" aria-label="NeuralMath, início">
       <span class="brand-icon">${icon('logo', 23)}</span>
-      <span><strong>Neural<span>Math</span></strong><small>MATEMÁTICA PARA IA</small></span>
+      <span><strong>Neural<span>Math</span></strong></span>
     </a>
     <div class="sidebar-body">
-      <div class="progress-card">${progress(studyAct ?? acts[0])}</div>
       <nav aria-label="Trilha de estudos">
-        <a class="home-link ${id === 'inicio' ? 'is-current' : ''}" href="${route('inicio')}">${icon('book', 15)} Visão geral</a>
+        <div class="quick-links">${[['inicio','grid','Visão geral'],['jornada','book','Jornada guiada'],['espaco','cube','Laboratório 3D'],['pratica','tasks','Exercícios'],['construtor','code','Construtor de redes']].map(([key,glyph,label])=>`
+          <a class="home-link ${id===key||key==='jornada'&&journeyTitle(id)||key==='pratica'&&isPractice(id)||key==='espaco'&&sceneIndex(id)>=0?'is-current':''}" href="#/${key}">${icon(glyph)} ${label}${key==='pratica'?`<small>${count}</small>`:''}</a>`).join('')}</div>
         <div class="nav-label">TRILHA DE ESTUDOS</div>
+        <a class="prep-link ${basicIndex(id)>=0?'is-current':''}" href="#/base-0">Matemática do zero ${icon('chevron',14)}</a>
         <a class="prep-link ${id === 'preparacao' ? 'is-current' : ''}" href="${route('preparacao')}">Preparação em Python ${icon('chevron', 14)}</a>
         ${acts.map(act => {
           const available = publishedLessons(act);
-          const expanded = (studyAct ?? acts[0]) === act && available.length > 0;
+          const expanded = studyAct === act && available.length > 0;
           const link = available[0]?.[0] ?? `ato-${act.id}`;
           const sandbox = sandboxId(act);
           return `<div class="act-group ${expanded ? 'expanded' : ''}">
@@ -126,10 +150,13 @@ function sidebar(id, studyAct) {
             </div>` : ''}
           </div>`;
         }).join('')}
+        <div class="nav-label">PESQUISA</div>
         <a class="project-link ${id === 'projeto' ? 'is-current' : ''}" href="${route('projeto')}">${icon('code', 17)}<span>Projeto em Python</span></a>
+        <a class="project-link ${id==='memoria'?'is-current':''}" href="#/memoria">${icon('spark',17)}<span>Memória e atenção</span></a>
         <a class="gym-link ${id === 'ginasio' ? 'is-current' : ''}" href="${route('ginasio')}">${icon(gymUnlocked() ? 'spark' : 'lock', 17)}<span>Ginásio de Pós-Desafios</span></a>
       </nav>
     </div>
+    <div class="progress-card">${progress(studyAct)}</div>
   </aside>`;
 }
 
@@ -138,6 +165,7 @@ function header(crumb, branch) {
     <div class="breadcrumbs"><button class="icon-button mobile-menu" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Abrir navegação">${icon('menu')}</button>
     <span class="crumb-parent">${branch}</span><span class="crumb-arrow">${icon('chevron', 13)}</span><strong>${crumb}</strong></div>
     <div class="top-actions">
+      <button type="button" class="top-button" data-search aria-label="Buscar">${icon('search',17)}<span>Buscar</span><kbd>/</kbd></button>
       <button type="button" class="top-button" aria-label="Glossário" data-glossary>${icon('book', 17)} <span>Glossário</span></button>
       <button type="button" class="icon-button theme-button" aria-label="Alternar tema"></button>
     </div>
@@ -178,6 +206,7 @@ function markupLesson(id) {
       <div class="eyebrow"><span class="eyebrow-dot"></span> ATO ${act.id} <span class="eyebrow-rule"></span> LIÇÃO ${act.id}.${index + 1}</div>
       <h1>${lesson.title}</h1>
       <p>${lesson.description}</p>
+      ${id==='vetores'?'<p class="base-invite">Primeiro contato com matemática? <a href="#/base-0">Comece por frações, funções e estatística →</a></p>':''}
     </div>
     <section class="intuition section-block">
       ${sectionHeading(1, 'Intuição concreta', `<span class="intuition-icon">${icon('spark', 20)}</span>`)}
@@ -186,6 +215,7 @@ function markupLesson(id) {
     <section class="section-block">
       ${sectionHeading(2, 'Laboratório visual')}
       ${labMarkup(lesson.labTitle, lesson.labIntro, investigations[id])}
+      <div class="lab-extras">${id==='atencao'?'<a class="secondary-button" href="#/memoria">Treinar uma cabeça de atenção →</a>':id==='camadas'?'<a class="secondary-button" href="#/construtor">Construir uma rede →</a>':''}${scenes.map((s,i)=>s.link===id?`<a class="secondary-button" href="#/espaco-${i}">${icon('cube',16)} ${s.title} em 3D</a>`:'').join('')}</div>
     </section>
     <section class="section-block worked">
       ${sectionHeading(3, 'Números na mão → fórmula')}
@@ -203,6 +233,7 @@ function markupLesson(id) {
     </section>
     <section class="section-block">
       ${sectionHeading(4, 'Portão de domínio')}
+      <div class="lab-extras"><a class="secondary-button" href="#/${practiceFor(id,state.practice)}">${icon('tasks')} Praticar com 5 exercícios guiados ${icon('arrow',16)}</a></div>
       <form class="gate-card" novalidate>
         <p>${lesson.gate.prompt}</p>
         <div class="answer-grid">${lesson.gate.fields.map(([label], i) => `<label for="answer-${i}">
@@ -230,59 +261,14 @@ function markupSandbox(act) {
     </footer>`;
 }
 
-function markupHome() {
-  const next = allLessonIds.find(id => !completed.has(id));
-  const start = next ?? 'projeto';
-  return `<div class="home-hero">
-    <div class="home-hero-content">
-      <span class="home-kicker"><i></i> CURRÍCULO INTERATIVO EM PYTHON</span>
-      <h1>A matemática por trás das redes neurais</h1>
-      <p>Parta da geometria e da probabilidade, escreva o backward à mão e chegue a um experimento que você consegue reproduzir, questionar e ampliar.</p>
-      <div class="home-actions"><a class="primary-button" href="${route(start)}">${completed.size && next ? 'Continuar a trilha' : next ? 'Começar por vetores' : 'Abrir o projeto'} ${icon('arrow', 18)}</a>
-        <a class="home-secondary" href="${route('projeto')}">Ver projeto em Python</a></div>
-    </div>
-    <div class="home-demo">
-      <div class="home-demo-heading"><span>${icon('chart', 16)} Direção e escala</span>
-        <strong>Cosseno <output class="home-metric"></output></strong></div>
-      <div class="plot"></div>
-      <div class="home-demo-controls"><button type="button" data-example="0" aria-pressed="true">Mesmo sentido</button>
-        <button type="button" data-example="1" aria-pressed="false">Sentido oposto</button></div>
-    </div>
-  </div>
-  <section class="course-path">
-    <div class="course-path-heading"><div><h2>Escolha seu ponto de partida</h2>
-      <p>Comece pela <a href="${route('preparacao')}">preparação em Python</a> se quiser revisar a sintaxe e a notação. O Ginásio abre após os 15 portões de domínio.</p></div>
-      <span>${completed.size}/${allLessonIds.length} concluídas</span>
-    </div>
-    <div class="course-acts">${acts.map(act => {
-      const total = act.lessons.filter(([key]) => completed.has(key)).length;
-      return `<a class="course-act" href="${route('ato-' + act.id)}">
-        <span class="course-act-index">ATO ${act.id}</span><h3>${act.title}</h3>
-        <p>${act.lessons.map(([, label]) => label).join(' · ')}</p>
-        <span class="course-act-end">${total} de ${act.lessons.length} lições ${icon('arrow', 16)}</span>
-      </a>`;
-    }).join('')}</div>
-  </section>`;
-}
-
-function bindHome() {
-  const demo = app.querySelector('.home-demo');
-  const examples = [{ ux: 2, uy: 3, vx: 1, vy: 1.5 }, { ux: 2, uy: 3, vx: -1, vy: -1.5 }];
-  function show(index) {
-    const view = labs.vetores[0].draw(examples[index]);
-    demo.querySelector('.plot').innerHTML = view.graph;
-    for (const handle of demo.querySelectorAll('[data-grab]')) handle.remove();
-    demo.querySelector('.home-metric').value = view.stats[3][1];
-    for (const button of demo.querySelectorAll('button')) button.setAttribute('aria-pressed', Number(button.dataset.example) === index);
-  }
-  demo.querySelector('.home-demo-controls').addEventListener('click', ({ target }) => {
-    if (target.matches('button')) show(Number(target.dataset.example));
-  });
-  show(0);
-}
-
 function markupOverview(id) {
-  if (id === 'inicio') return markupHome();
+  if(journeyTitle(id))return journeyMarkup(id,state,icon);
+  if(basicIndex(id)>=0)return basicsMarkup(basicIndex(id),state.basics);
+  if(id==='memoria')return memoryMarkup();
+  if(id==='construtor') return builderMarkup(icon);
+  if (isPractice(id)) return practiceMarkup();
+  if (id === 'inicio') return home(icon, completed, state.journey.length+state.basics.length+completed.size, count);
+  if (sceneIndex(id)>=0) return spatialPage(icon,sceneIndex(id));
   if (id === 'projeto') return researchMarkup();
   if (id === 'preparacao') return preparationMarkup();
   if (id === 'ginasio') {
@@ -300,7 +286,7 @@ function markupOverview(id) {
 
 function updateTheme() {
   document.documentElement.dataset.theme = state.theme;
-  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#101d26' : '#f3f7f7';
+  document.querySelector('meta[name="theme-color"]').content = state.theme === 'dark' ? '#0d1020' : '#f7f8fc';
   const button = document.querySelector('.theme-button');
   const label = state.theme === 'dark' ? 'Ativar modo claro' : 'Ativar modo escuro';
   button.innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 18);
@@ -430,6 +416,7 @@ function bindGate(id) {
       return;
     }
     completed.add(id);
+    state.completed=[...completed];
     save();
     feedback.textContent = gate.success;
     if (gymUnlocked()) {
@@ -448,6 +435,32 @@ function bindGate(id) {
   });
 }
 
+function searchDialog() {
+  const items = [...journeyLinks,...basics.map((b,i)=>['base-'+i,b.title]),['memoria','Memória e atenção'], ...acts.flatMap(a=>a.lessons), ...scenes.map((s,i)=>['espaco-'+i,s.title]), ['preparacao','Preparação em Python'],['projeto','Projeto em Python'],['construtor','Construtor de redes'],['pratica','Exercícios'],['ginasio','Ginásio de Pós-Desafios']];
+  return `<dialog class="glossary search" aria-label="Buscar">
+    <div class="dialog-heading"><input type="search" placeholder="Buscar lição, conceito ou ferramenta…" aria-label="Buscar no curso">
+    <form method="dialog"><button class="icon-button" aria-label="Fechar busca">${icon('close')}</button></form></div>
+    <div class="results">${items.map(([key,label])=>`<a href="#/${key}">${label} ${icon('arrow',15)}</a>`).join('')}</div><p hidden>Nenhum resultado. Tente outro termo.</p></dialog>`;
+}
+
+function search() {
+  const dialog=app.querySelector('.search');
+  const input=dialog.querySelector('input');
+  const clean=text=>text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  input.oninput=()=>{
+    for(const link of dialog.querySelectorAll('a')){
+      const lesson=lessons[link.hash.slice(2)];
+      const body=lesson?.worked.map(b=>b.title+' '+b.html.replace(/<[^>]*>/g,' ')).join(' ')??'';
+      link.hidden=!clean(link.textContent+' '+body).includes(clean(input.value.trim()));
+    }
+    dialog.querySelector('p').hidden=!!dialog.querySelector('a:not([hidden])');
+  };
+  input.onkeydown=e=>{if(e.key==='Enter')dialog.querySelector('a:not([hidden])')?.click();};
+  dialog.onclick=e=>{if(e.target.closest('a'))dialog.close();};
+  dialog.showModal();
+  input.select();
+}
+
 function glossaryDialog() {
   return `<dialog class="glossary" aria-labelledby="glossary-title">
     <div class="dialog-heading"><h2 id="glossary-title">Glossário Vivo</h2>
@@ -461,15 +474,15 @@ function render({ focus = false } = {}) {
   const act = acts.find(entry => id === `ato-${entry.id}`);
   const sandbox = findSandbox(id);
   const studyAct = sandbox ?? findLessonAct(id) ?? act;
-  const sectionTitles = { inicio: 'Visão geral', projeto: 'Projeto em Python', preparacao: 'Preparação em Python', ginasio: 'Ginásio de Pós-Desafios' };
-  const title = lessons[id]?.title ?? act?.title ?? (sandbox ? 'Laboratório Livre' : sectionTitles[id]);
+  const sectionTitles = { memoria:'Memória e atenção',construtor:'Construtor de redes', inicio: 'Visão geral', projeto: 'Projeto em Python', preparacao: 'Preparação em Python', ginasio: 'Ginásio de Pós-Desafios' };
+  const title = isPractice(id)?'Exercícios':journeyTitle(id)??basics[basicIndex(id)]?.title??scenes[sceneIndex(id)]?.title ?? lessons[id]?.title ?? act?.title ?? (sandbox ? 'Laboratório Livre' : sectionTitles[id]);
   disposeEditor?.();
   disposeEditor = undefined;
   document.title = `${title} · NeuralMath`;
   app.innerHTML = `${sidebar(id, studyAct)}<div class="mobile-overlay" hidden></div><div class="workspace">
-    ${header(title, studyAct ? `Ato ${studyAct.id} · ${studyAct.title}` : 'Trilha de estudos')}
+    ${header(title, studyAct ? `Ato ${studyAct.id} · ${studyAct.title}` : 'NeuralMath')}
     <main id="main" tabindex="-1">${lessons[id] ? markupLesson(id) : sandbox ? markupSandbox(sandbox) : markupOverview(id)}</main>
-  </div>${glossaryDialog()}`;
+  </div>${glossaryDialog()}${searchDialog()}`;
   updateTheme();
 
   if (lessons[id]) {
@@ -504,7 +517,30 @@ function render({ focus = false } = {}) {
     select.addEventListener('change', load);
     load();
   }
-  if (id === 'inicio') bindHome();
+  if(journeyTitle(id)){
+    const root=app.querySelector('main');
+    renderMath(root,{throwOnError:false});
+    disposeEditor=bindJourney(root,id,state,save,parseAnswer);
+  }
+  if(basicIndex(id)>=0 || id==='memoria'){
+    const root=app.querySelector('main');
+    renderMath(root,{throwOnError:false});
+    disposeEditor=id==='memoria'?bindMemory(root):bindBasics(root,basicIndex(id),state.basics,save,parseAnswer);
+  }
+  if(id==='construtor') disposeEditor=bindBuilder(app.querySelector('.builder'));
+  if(isPractice(id)) bindPractice(app.querySelector('#practice'),id,state.practice,save,icon,parseAnswer);
+  if (id === 'inicio' || sceneIndex(id)>=0) {
+    const root=app.querySelector('main');
+    if(id!=='inicio') renderMath(root, {throwOnError:false});
+    disposeEditor=bindSpatial(root,icon,Math.max(0,sceneIndex(id)),id==='inicio');
+  }
+  if(lessons[id]||basicIndex(id)>=0){
+    const end=document.createElement('div');
+    const refresh=()=>{end.innerHTML=journeyNext({...state,completed:[...completed]});};
+    refresh();
+    app.querySelector('main').append(end);
+    app.querySelector('main .gate-card,main .prep-question').addEventListener('submit',refresh);
+  }
   if (id === 'projeto') disposeEditor = bindResearch(app.querySelector('main'));
   if (id === 'preparacao') disposeEditor = bindPreparation(app.querySelector('main'));
   if (id === 'ginasio' && gymUnlocked()) mountGym(app.querySelector('#gym'), gymCompleted, state.reports, save);
@@ -522,6 +558,7 @@ function toggleMenu(force) {
 }
 
 app.addEventListener('click', (event) => {
+  if(event.target.closest('[data-search]')) search();
   if (event.target.closest('.theme-button')) {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
     save();
@@ -542,6 +579,7 @@ app.addEventListener('click', (event) => {
   }
 });
 document.addEventListener('keydown', event => {
+  if(event.key==='/' && !event.target.closest('input,textarea,dialog,select')){event.preventDefault();search();}
   if (event.key === 'Escape' && app.classList.contains('menu-open')) {
     toggleMenu(false);
     app.querySelector('.mobile-menu').focus();

@@ -26,7 +26,7 @@ const fixtures = {
 
 export function gradePython(challenge, answers) {
   const fields = challenge.fields.map(({ reference }, i) => ({
-    answer: answers[i], reference, cases: fixtures[challenge.id],
+    answer: answers[i], reference, cases: challenge.cases ?? fixtures[challenge.id],
   }));
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL('./python-worker.js', import.meta.url), { type: 'module' });
