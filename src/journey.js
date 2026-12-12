@@ -59,7 +59,7 @@ export function journeyMarkup(id, state, icon) {
         )
         .join('')}</div>
       <div class="lab-extras"><a class="secondary-button" href="#/memoria">Treinar uma cabeça de atenção</a>
-      <a class="secondary-button" href="#/projeto">Planejar uma ablação</a></div>`;
+      <a class="secondary-button" href="#/projeto">Planejar uma ablação</a><a class="secondary-button" href="#/digitos-1">Investigar dígitos manuscritos</a><a class="secondary-button" href="#/transformer-1">Treinar um Transformer</a></div>`;
   }
   const ch = [...mathematics, ...training].find((c) => c.id === id);
   if (locked(state, id))

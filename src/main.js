@@ -1,3 +1,4 @@
+import { terminology } from './transformer/vocabulary.js';
 import { libraryProgress, libraryTitle, libraryLinks, libraryMarkup, bindLibrary } from './library/view.js';
 import { count, practiceMarkup, bindPractice, isPractice, practiceFor } from './practice.js';
 import {
@@ -36,7 +37,7 @@ import { pythonExamples } from './python-examples.js';
 import { bindResearch, researchMarkup } from './research.js';
 import { bindPreparation, preparationMarkup } from './preparation.js';
 
-const glossary = { ...foundationsGlossary, ...advancedGlossary };
+const glossary = { ...foundationsGlossary, ...advancedGlossary, ...terminology };
 const lessons = { ...foundations, ...advancedLessons };
 const labs = { ...foundationLabs, ...advancedLabs };
 
@@ -191,13 +192,15 @@ function sidebar(id, studyAct) {
           ['inicio', 'grid', 'Visão geral'],
           ['jornada', 'book', 'Jornada guiada'],
           ['biblioteca', 'library', 'Biblioteca'],
+          ['digitos-1', 'flask', 'Projeto Dígitos'],
+          ['transformer-1','spark','Transformer de bolso'],
           ['espaco', 'cube', 'Laboratório 3D'],
           ['pratica', 'tasks', 'Exercícios'],
           ['construtor', 'code', 'Construtor de redes'],
         ]
           .map(
             ([key, glyph, label]) => `
-          <a class="home-link ${id === key || (key === 'biblioteca' && libraryTitle(id)) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
+          <a class="home-link ${id === key || (key === 'digitos-1' && id.startsWith('digitos-')) || (key === 'transformer-1' && id.startsWith('transformer-')) || (key === 'biblioteca' && libraryTitle(id) && !/^(digitos|transformer)-/.test(id)) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
           )
           .join('')}</div>
         <div class="nav-label">TRILHA DE ESTUDOS</div>
@@ -363,7 +366,7 @@ function markupOverview(id) {
   if (id === 'construtor') return builderMarkup(icon);
   if (isPractice(id)) return practiceMarkup();
   if (id === 'inicio')
-    return home(icon, completed, state.journey.length + state.basics.length + completed.size, count);
+    return home(icon, completed, state.journey.length + state.basics.length + completed.size, count, state.reading);
   if (sceneIndex(id) >= 0) return spatialPage(icon, sceneIndex(id));
   if (id === 'projeto') return researchMarkup();
   if (id === 'preparacao') return preparationMarkup();
@@ -645,6 +648,7 @@ function render({ focus = false } = {}) {
   </div>${glossaryDialog()}${searchDialog()}`;
   updateTheme();
 
+  for (const term of app.querySelectorAll('main [data-term]')) term.dataset.tip = glossary[term.dataset.term];
   if (lessons[id]) {
     const html = app.querySelector('main');
     renderMath(html, {
@@ -655,7 +659,6 @@ function render({ focus = false } = {}) {
       throwOnError: false,
       output: 'htmlAndMathml',
     });
-    for (const term of html.querySelectorAll('[data-term]')) term.dataset.tip = glossary[term.dataset.term];
     for (const math of html.querySelectorAll('.katex')) {
       if (math.closest('.katex-display, [data-tip]')) continue;
       const source = math.querySelector('annotation')?.textContent;
