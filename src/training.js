@@ -1,3 +1,4 @@
+import practiceNotebook from '../pratica-pytorch.ipynb?url';
 import source from '../python/journey.py?raw';
 import notebook from '../jornada.ipynb?url';
 import script from '../python/journey.py?url';
@@ -54,7 +55,7 @@ export const training = [
       <p>A sensibilidade da perda ao logit é δ. Multiplique por cada ativação para obter o gradiente de v. Na volta para h, multiplique por v. A derivada da tanh é um menos o quadrado da saída. O símbolo ⊙ indica multiplicação componente a componente.</p>
       $$\nabla_vL=\delta h,\quad \nabla_cL=\delta,\quad r=(\delta v)\odot(1-h^2)$$
       $$\nabla_WL=r x^\top,\quad\nabla_b L=r$$
-      <p>Para o lote, faça a média das contribuições. A célula 4 do notebook copia os mesmos pesos para <code>nn.Linear</code> e exige diferença absoluta abaixo de 10⁻¹⁰ em todos os gradientes. Confira antes de alterar a arquitetura.</p>`,
+      <p>Para o lote, faça a média das contribuições. A seção 4 do notebook copia os mesmos pesos para <code>nn.Linear</code> e exige diferença absoluta abaixo de 10⁻¹⁰ em todos os gradientes. Confira antes de alterar a arquitetura.</p>`,
     snippet:
       'model = nn.Sequential(nn.Linear(3, 6), nn.Tanh(), nn.Linear(6, 1)).double()\nlogits = model(X)\nloss = nn.BCEWithLogitsLoss()(logits, y)\nloss.backward()\nprint(model[0].weight.grad)',
     exercise: [
@@ -229,7 +230,8 @@ export function trainMarkup(ch) {
     <details class="torch-files"><summary>Abrir o projeto PyTorch e consultar o código completo</summary>
       <p>Execute as células em ordem no Colab ou no Jupyter com PyTorch. O Colab usa um servidor externo e pode exigir conta. O site executa o equivalente em Python puro, sem instalar pacotes.</p>
       <div class="flex-buttons"><a class="primary-button" href="https://colab.research.google.com/github/3scud3r0/NeuralMathSite/blob/main/jornada.ipynb" target="_blank" rel="noopener">Abrir no Colab ↗</a>
-      <a class="secondary-button" href="${notebook}" download="jornada.ipynb">Baixar notebook</a>
+      <a class="secondary-button" href="${notebook}" download="jornada.ipynb">Baixar notebook completo</a>
+      <a class="secondary-button" href="${practiceNotebook}" download="pratica-pytorch.ipynb">Programar com 6 exercícios</a>
       <a class="secondary-button" href="${script}" download="jornada.py">Baixar .py</a></div>
       <pre>${escapeHtml(source)}</pre></details>
     <fieldset class="torch-check"><legend>${prompt}</legend>${[0, 1, 2]

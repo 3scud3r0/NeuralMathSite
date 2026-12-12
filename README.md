@@ -66,3 +66,13 @@ A rota `#/jornada` organiza 35 etapas. A preparação matemática inclui quatro 
 O navegador usa Pyodide com a biblioteca padrão. O PyTorch oficial roda no notebook `jornada.ipynb` em Colab ou Jupyter, ou pelo script `python/journey.py` em Python com PyTorch. Sem PyTorch, o script usa o cálculo manual. Para regenerar o notebook, execute `python3 scripts/notebook.py`. O relatório exportado como `jornada.json` pode ser importado nos capítulos de treino e refinamento com as mesmas dimensões do experimento padrão.
 
 A referência em `public/torch-reference.json` foi gerada com PyTorch 2.8.0 CPU, precisão dupla e semente 17. O teste `python/test_academy.py` compara todos os pesos, vieses e métricas obtidos à mão com cada checkpoint da referência. São dados sintéticos para diagnóstico, sem estimativa de desempenho em produção.
+
+## Biblioteca e prática
+
+A rota `#/biblioteca` organiza guias de leitura originais para as ementas de *Mathematics for Machine Learning* (12 capítulos), *The Elements of Statistical Learning* (18), *Pattern Recognition and Machine Learning* (14 e cinco apêndices) e *Deep Learning* (20). Cada unidade trabalha um conceito central com um simulador, um cálculo, uma formalização, Python editável, uma questão corrigida e uma aplicação comentada. As notas e conclusões são locais. Os links das obras levam às respectivas páginas de referência. Consulte as obras para o tratamento integral dos tópicos e provas.
+
+Seis oficinas na biblioteca comparam PCA e classificação, ridge e estabilidade, margem e calibração, variância de conjuntos, estimação por EM e mistura de cadeias de Markov. As curvas das oficinas são produzidas pelo Python executado no navegador. Cada oficina permite alterar parâmetros e editar o programa.
+
+Em `pratica-pytorch.ipynb`, escreva as funções pedidas e execute os testes de cada exercício. O caderno tem dicas e soluções comentadas para seis tarefas. O notebook `jornada.ipynb` apresenta a versão integral executável em ordem. Para regenerar ambos, use Python 3.10 ou superior e `python3 scripts/notebook.py`.
+
+Execute `npm test` com Node 24 e Python 3.10+ para validar os simuladores, portões Python, fórmulas, exemplos de leitura, oficinas, gradientes e equivalência numérica com a referência PyTorch. A suíte padrão usa apenas a biblioteca padrão do Python e as dependências de `npm ci`.

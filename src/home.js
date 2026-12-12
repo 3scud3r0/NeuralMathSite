@@ -79,5 +79,8 @@ export function home(icon, completed, steps, count) {
     <a class="course-act art-6" href="#/construtor"><div class="act-cover"><span class="course-act-index">OFICINA</span>${icon('code', 55)}</div>
       <h3>Construtor de redes</h3><p>Desenhe dados, escolha camadas e veja o treino em Python.</p>
       <span class="course-act-end">Construir uma IA ${icon('arrow', 17)}</span></a></div>
-  </section>`;
+  </section>
+  <a class="home-library learning-card" href="#/biblioteca">
+    ${icon('library',32)}<div><h2>Biblioteca de matemática e IA</h2><p>Quatro livros · 69 guias interativos · 6 oficinas em Python</p></div>
+    ${icon('arrow',22)}</a>`;
 }

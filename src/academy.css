@@ -1211,3 +1211,32 @@ button:disabled {
     padding: 8px;
   }
 }
+.home-library {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+.home-library h2 {
+  font-size: 19px;
+}
+.home-library svg {
+  color: var(--accent);
+}
+.home-library svg:last-child {
+  margin-left: auto;
+}
+.home-library:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 500px) {
+  .home-library {
+    gap: 10px;
+  }
+  .home-library h2 {
+    font-size: 16px;
+  }
+  .home-library p {
+    font-size: 12px;
+  }
+}

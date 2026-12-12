@@ -138,3 +138,7 @@ export function bindJourney(root, id, state, save, parse) {
   };
   return practice?.dispose;
 }
+
+export function journeyProgress(state) {
+  return ['Jornada guiada', path.filter(([key]) => done(state, key)).length, path.length, 'etapas concluídas'];
+}
