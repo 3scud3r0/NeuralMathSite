@@ -1,0 +1,336 @@
+.studio-invite {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  border-radius: 15px;
+  padding: 20px 26px;
+  margin-bottom: 22px;
+  background:
+    radial-gradient(ellipse at 10% 110%, #1c4a59, transparent 48%), linear-gradient(100deg, #151c35, #292548);
+  color: white;
+}
+.studio-invite svg {
+  width: 126px;
+  flex-shrink: 0;
+}
+.studio-invite small,
+.studio-tabs small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.09em;
+  font-weight: 750;
+}
+.studio-invite small {
+  color: #84efda;
+}
+.studio-invite h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  margin: 5px 0;
+}
+.studio-invite p {
+  color: #c6d4ed;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.studio-invite span {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 680;
+  white-space: nowrap;
+  background: #ffffff16;
+  padding: 11px;
+  border-radius: 8px;
+}
+.studio-invite:hover span {
+  background: #ffffff30;
+}
+.studio-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 19px 0 25px;
+  gap: 8px;
+}
+.studio-tabs a {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px;
+  color: var(--muted);
+  background: var(--panel);
+  font-size: 14px;
+  font-weight: 650;
+}
+.studio-tabs [aria-current],
+.studio-tabs a:hover {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.studio-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 28%);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.studio-graph {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(ellipse at top right, #233656, transparent 72%), #101a31;
+  padding: 20px;
+  color: #e4ecff;
+}
+.studio-graph svg {
+  display: block;
+  width: 100%;
+  max-height: 385px;
+  margin: auto;
+  overflow: visible;
+}
+.studio-graph [data-point] {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.studio-graph [data-point]:hover {
+  fill-opacity: 0.32;
+}
+.studio-legend {
+  display: flex;
+  gap: 9px 18px;
+  font-size: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.studio-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio-legend span::before {
+  content: '';
+  display: block;
+  width: 10px;
+  height: 4px;
+  background: var(--swatch);
+  border-radius: 3px;
+}
+.studio-legend span:first-child::before {
+  height: 8px;
+  width: 8px;
+  border-radius: 50%;
+}
+.studio-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-top: 18px;
+  text-align: center;
+  border-top: 1px solid #ffffff22;
+  padding-top: 16px;
+  font-size: 12px;
+  color: #b9c8e3;
+}
+.studio-stats b {
+  display: block;
+  margin-top: 4px;
+  color: #75f4d8;
+  font: 650 21px 'Space Grotesk Variable';
+}
+.studio-controls {
+  padding: 20px;
+  display: grid;
+  gap: 15px;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.studio-controls label,
+.studio-header {
+  display: block;
+  font-size: 13px;
+  font-weight: 630;
+}
+.studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+}
+.studio-controls button {
+  padding: 8px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 660;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  cursor: pointer;
+}
+.studio-controls [data-play] {
+  flex: 1;
+}
+.studio-controls input,
+.studio-controls output {
+  accent-color: var(--accent);
+  color: var(--accent-strong);
+}
+.studio-controls output {
+  float: right;
+}
+.studio-controls input[type='range'] {
+  margin: 8px 0 0;
+  width: 100%;
+  display: block;
+}
+.studio-controls hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+.studio-controls .ablation {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.studio-message {
+  display: flex;
+  gap: 10px;
+  background: var(--accent-soft);
+  border-radius: 10px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 14px;
+  color: var(--accent-strong);
+}
+.studio-message p {
+  margin: 0;
+}
+.greenhouse .learning-card {
+  margin-top: 16px;
+}
+.proof-step {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+.proof-step > span {
+  color: var(--accent-strong);
+}
+.proof-step > span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  height: 30px;
+  font-size: 14px;
+  font-weight: 680;
+}
+.proof-step h3 {
+  font-size: 18px;
+  margin: 3px 0;
+}
+.proof-step .katex-display {
+  padding: 15px 0;
+  overflow-x: auto;
+}
+.studio-related {
+  color: var(--muted);
+  font-size: 13px;
+}
+.studio-related a {
+  color: var(--accent-strong);
+  font-weight: 640;
+}
+@media (max-width: 1040px) {
+  .studio-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio-controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .studio-header,
+  .studio-controls hr {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 680px) {
+  .studio-tabs,
+  .studio-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .studio-graph {
+    padding: 14px 6px;
+  }
+  .studio-stats,
+  .studio-legend {
+    font-size: 11px;
+  }
+  .studio-stats b {
+    font-size: 17px;
+  }
+  .studio-controls {
+    padding: 14px;
+  }
+  .studio-controls label {
+    font-size: 12px;
+  }
+  .studio-controls input[type='range'] {
+    margin: 14px 0 4px;
+  }
+  .studio-controls label:nth-child(4) {
+    grid-column: 1/-1;
+  }
+  .studio-invite {
+    gap: 14px;
+    padding: 18px;
+  }
+  .studio-invite svg {
+    width: 65px;
+  }
+  .studio-invite h2 {
+    font-size: 19px;
+  }
+  .studio-invite p {
+    font-size: 12px;
+  }
+  .studio-message {
+    display: block;
+  }
+  .studio-invite span {
+    display: none;
+  }
+  .proof-step {
+    display: block;
+  }
+  .proof-step > span {
+    float: left;
+    width: 26px;
+    height: 26px;
+    margin: 0 9px 4px 0;
+  }
+}
+
+.greenhouse .hero h1 {
+  font-size: clamp(30px, 3.3vw, 45px);
+}
+.greenhouse .hero > p {
+  max-width: 88ch;
+}
+.studio-graph {
+  min-width: 0;
+}
+.torch-export {
+  background: var(--accent-faint);
+  padding: 18px;
+  border-radius: 12px;
+}
+.torch-export button {
+  margin-top: 12px;
+}

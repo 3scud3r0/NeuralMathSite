@@ -1,11 +1,18 @@
+import { studioLinks, studioIndex, studioPage, bindStudio, invitation } from './studio.js';
+import { problems } from './problems.js';
+import { practice, checkList, bindPractice } from './practice.js';
 import { sessions, sessionIndex, workshopPage, bindWorkshop } from './workshop-view.js';
 import { books, chapters, chapterById, readingPaths, pythonSource } from './catalog.js';
 import { bindEditor, codeEditor, escapeHtml } from '../python-editor.js';
 import './library.css';
 
-const fmt = (n) => Number(n.toFixed(4)).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
+const fmt = (n) =>
+  n !== 0 && Math.abs(n) < 0.0001
+    ? n.toExponential(2).replace('.', ',')
+    : Number(n.toFixed(4)).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
 export const libraryLinks = [
   ...sessions,
+  ...studioLinks,
   ['biblioteca', 'Biblioteca'],
   ...books.map((b) => [b.id, b.name]),
   ...chapters.map((ch) => [ch.id, ch.book.id.toUpperCase() + ' · ' + ch.title]),
@@ -21,12 +28,14 @@ const status = (ch, progress) => progress[ch.id]?.passed;
 const next = (book, progress) => allFor(book).find((ch) => !status(ch, progress)) ?? allFor(book)[0];
 function chapterLink(ch, progress, icon) {
   const completed = status(ch, progress);
-  return `<a class="chapter-link" href="#/${ch.id}"><span class="book-short">${ch.book.id.toUpperCase()} · ${ch.index + 1}</span><span>${ch.title}</span>${icon(completed ? 'check' : 'arrow', 15)}</a>`;
+  const record = progress[ch.id];
+  return `<a class="chapter-link" href="#/${ch.id}"><span class="book-short">${ch.book.id.toUpperCase()} · ${ch.index + 1}</span><span>${ch.title}${!completed && (record?.implemented || record?.calculated) ? '<small> · 1/2</small>' : ''}</span>${icon(completed ? 'check' : 'arrow', 15)}</a>`;
 }
 function shelf(progress, icon) {
   const completed = chapters.filter((ch) => status(ch, progress)).length;
   return `<div class="hero"><div class="eyebrow">ESTUDO DIRIGIDO · ${completed} DE 69 UNIDADES</div>
-    <h1>Biblioteca</h1><p>Estude capítulo por capítulo ou siga uma pergunta por vários livros. Estes guias originais acompanham as leituras com um problema, uma experiência, uma derivação e uma questão de transferência.</p></div>
+    <h1>Biblioteca</h1><p>Escolha um capítulo, experimente com os dados e deduza a solução. Para concluir cada unidade, resolva o cálculo e implemente uma regra em Python que funcione em cenários diferentes.</p></div>
+    ${invitation()}
     <label class="book-search">${icon('search')}<input type="search" placeholder="Buscar um tema nos quatro livros" aria-label="Buscar na biblioteca"></label>
     <div class="book-results" hidden></div>
     <div class="shelf">${books
@@ -48,6 +57,7 @@ function contents(book, progress, icon) {
   return `<div class="hero"><a class="eyebrow" href="#/biblioteca">← BIBLIOTECA</a><h1>${book.name}</h1><p>${book.author} · ${book.edition}</p>
     <div class="flex-buttons"><a class="primary-button" href="#/${next(book, progress).id}">Continuar o estudo ${icon('arrow', 16)}</a>
     <a class="secondary-button" href="${book.url}" target="_blank" rel="noopener noreferrer">Página da obra ↗</a></div></div>
+    ${invitation(books.indexOf(book))}
     <section class="learning-card contents">${allFor(book)
       .map(
         (ch) =>
@@ -57,6 +67,7 @@ function contents(book, progress, icon) {
 }
 
 export function libraryMarkup(id, progress, icon) {
+  if (studioIndex(id) >= 0) return studioPage(studioIndex(id), progress);
   if (sessionIndex(id) >= 0) return workshopPage(sessionIndex(id), progress);
   if (id === 'biblioteca') return shelf(progress, icon);
   const book = books.find((b) => b.id === id);
@@ -71,11 +82,15 @@ export function libraryMarkup(id, progress, icon) {
     .filter((x) => x.book !== ch.book);
   const nearby = chapters.filter((x) => x.bridge === ch.bridge && x.book !== ch.book);
   const related = [...new Set([...linked, ...nearby])].slice(0, 4);
+  const record = progress[id] ?? {};
+  if (record.passed && !record.implemented) record.calculated = true;
   return `<div class="hero"><a href="#/${ch.book.id}" class="eyebrow">← ${ch.book.id.toUpperCase()} · ${ch.number.toUpperCase()}</a>
     <h1>${ch.title}</h1><p>${ch.intuition}</p></div>
     <section class="learning-card field-guide reading">
       <h2>Preveja antes de calcular</h2>
-      <p>Ao aumentar o controle “${ch.input}”, o que acontece com a medida “${ch.metric}”? Marque uma posição, altere o valor e compare as duas leituras.</p>
+      <div class="predict"><p class="predict-question"></p>
+      <div class="flex-buttons"><button data-guess="1">Aumenta</button><button data-guess="-1">Diminui</button><button data-guess="0">Fica igual</button></div>
+      <p role="status" class="predict-verdict"></p></div>
       <div class="lab-content"><div class="plot-frame"><div class="plot"></div><strong class="base-read"></strong></div>
         <div class="spatial-fields basic-fields"><label>${ch.input}<output></output>
           <input name="experiment" type="range" min="${ch.min}" max="${ch.max}" step="${ch.step}" value="${ch.start}"></label>
@@ -84,16 +99,22 @@ export function libraryMarkup(id, progress, icon) {
       </div>
       <h2>Da conta à notação</h2><p>${ch.numeric}</p>$$${ch.formula}$$
       <p>${ch.reasoning}</p>
-      <h2>Reproduza em Python</h2>
+      <details class="reproduce"><summary>Explorar a curva no editor Python</summary>
       <p>Confira os extremos e a posição inicial. Para comparar outra posição, copie o valor do controle para o programa e execute.</p>
       <button class="secondary-button" data-copy>Atualizar x no editor</button>
       ${codeEditor(pythonSource(ch))}
+      </details>
+    </section>
+    <section class="learning-card field-guide reading">
       <h2>Portão de domínio</h2>
+      <div class="chapter-checks" role="status">${checkList(record)}</div>
+      <span class="eyebrow">01 · CÁLCULO À MÃO</span>
       <form class="prep-question"><label class="gym-field">${ch.gate[0]}<input name="answer" required inputmode="decimal" autocomplete="off"></label>
         <div class="flex-buttons"><button class="primary-button">Conferir resposta</button><button type="button" class="secondary-button" data-tip-step>Uma dica</button></div>
-        <p role="status">${status(ch, progress) ? 'Unidade concluída.' : ''}</p>
+        <p role="status">${record.calculated ? 'Cálculo concluído.' : ''}</p>
         <details><summary>Gabarito comentado</summary><p>${ch.gate[3]}</p></details>
       </form>
+      ${practice(id, record)}
       <h2>Leve a ideia a outro problema</h2><p>${ch.transfer[0]}</p>
       <label class="reflection">Sua explicação em palavras próprias<textarea rows="4" maxlength="3000" placeholder="Que hipótese você usou? Em que situação ela deixaria de valer?">${escapeHtml(progress[id]?.note ?? '')}</textarea></label>
       <small class="note-state" role="status"></small>
@@ -102,6 +123,7 @@ export function libraryMarkup(id, progress, icon) {
     </section>
     <section class="learning-card contents"><h2>Continue o estudo</h2>
       ${readingPaths.map(([, , ids], i) => (ids.includes(id) ? `<a class="chapter-link" href="#/${sessions[i][0]}">Oficina · ${sessions[i][1]} →</a>` : '')).join('')}
+      <a class="chapter-link" href="#/estufa-${books.indexOf(ch.book) + 1}">Investigação · Da reta à rede neural →</a>
       ${related.map((other) => chapterLink(other, progress, icon)).join('')}
       <a class="chapter-link" href="#/biblioteca">Consultar os quatro livros ${icon('arrow', 16)}</a>
     </section>`;
@@ -144,6 +166,7 @@ function chart(ch, x, pin) {
 
 export function bindLibrary(root, id, progress, save, icon, parse) {
   const el = (s) => root.querySelector(s);
+  if (studioIndex(id) >= 0) return bindStudio(root, studioIndex(id), progress, save, parse);
   if (sessionIndex(id) >= 0) return bindWorkshop(root, sessionIndex(id), progress, save, parse);
   if (id === 'biblioteca') {
     const results = el('.book-results');
@@ -153,7 +176,17 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
       el('.shelf').hidden = el('.cross-study').hidden = !!term;
       const matches = chapters.filter((ch) =>
         normalized(
-          [ch.title, ch.book.name, ch.book.id, ch.reasoning, ch.transfer.join(' '), ch.numeric].join(' '),
+          [
+            ch.title,
+            ch.book.name,
+            ch.book.id,
+            ch.reasoning,
+            ch.transfer.join(' '),
+            ch.numeric,
+            problems[ch.id].title,
+            problems[ch.id].prompt,
+            problems[ch.id].trap,
+          ].join(' '),
         ).includes(term),
       );
       results.innerHTML = matches.length
@@ -168,6 +201,13 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
     form = el('.prep-question'),
     feedback = form.querySelector('[role=status]');
   const record = (progress[id] ??= {});
+  function complete(key) {
+    record[key] = true;
+    if (record.calculated && record.implemented) record.passed = true;
+    el('.chapter-checks').innerHTML = checkList(record);
+    if (!save()) el('.chapter-checks').append('Sem armazenamento local.');
+  }
+  bindPractice(root, id, record, save, complete);
   let pin = null;
   function draw() {
     const x = range.valueAsNumber;
@@ -176,9 +216,60 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
     el('.base-read').textContent = ch.metric + ' = ' + fmt(ch.f(x));
     if (pin !== null)
       el('.difference').textContent =
-        'Em ' + fmt(pin) + ', a medida era ' + fmt(ch.f(pin)) + '. Variação de ' + fmt(ch.f(x) - ch.f(pin)) + '.';
+        'Em ' +
+        fmt(pin) +
+        ', a medida era ' +
+        fmt(ch.f(pin)) +
+        '. Variação de ' +
+        fmt(ch.f(x) - ch.f(pin)) +
+        '.';
   }
-  range.oninput = draw;
+  function question() {
+    const x = range.valueAsNumber;
+    const target = x === ch.max ? ch.min : ch.max;
+    el('.predict-question').textContent =
+      'Se “' +
+      ch.input +
+      '” passar de ' +
+      fmt(x) +
+      ' para ' +
+      fmt(target) +
+      ', o que acontece com “' +
+      ch.metric +
+      '”?';
+    el('.predict-verdict').textContent = '';
+    for (const button of root.querySelectorAll('[data-guess]')) {
+      button.onclick = () => {
+        const before = ch.f(x),
+          after = ch.f(target);
+        const diff = after - before;
+        const direction =
+          Math.abs(diff) < Number.EPSILON * 8 * Math.max(1, Math.abs(before), Math.abs(after))
+            ? 0
+            : Math.sign(diff);
+        const ok = direction === Number(button.dataset.guess);
+        pin = x;
+        range.value = target;
+        draw();
+        question();
+        el('.predict-verdict').textContent =
+          (ok ? 'Previsão confirmada. ' : 'Confira os marcadores. ') +
+          'De ' +
+          fmt(x) +
+          ' a ' +
+          fmt(target) +
+          ', a medida ' +
+          (direction === 0
+            ? 'permaneceu em ' + fmt(before)
+            : (direction > 0 ? 'subiu' : 'caiu') + ' de ' + fmt(before) + ' para ' + fmt(after)) +
+          '. Mova o controle para testar outro trecho.';
+      };
+    }
+  }
+  range.oninput = () => {
+    draw();
+    question();
+  };
   el('[data-pin]').onclick = () => {
     pin = range.valueAsNumber;
     draw();
@@ -197,10 +288,7 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
     e.preventDefault();
     const correct = Math.abs(parse(form.elements.answer.value) - ch.gate[1]) < 1e-6;
     feedback.textContent = correct ? 'Correto! ' + ch.gate[3] : ch.gate[2];
-    if (correct) {
-      record.passed = true;
-      save();
-    }
+    if (correct) complete('calculated');
   };
   el('.reflection textarea').oninput = (e) => {
     record.note = e.target.value;
@@ -209,10 +297,18 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
       : 'O armazenamento local está indisponível. Copie sua anotação antes de sair.';
   };
   draw();
+  question();
   return bindEditor(root, { source: pythonSource(ch), filename: id + '.py' });
 }
 
 export function libraryProgress(id, progress) {
+  if (studioIndex(id) >= 0)
+    return [
+      'Estufa',
+      studioLinks.filter(([key]) => progress[key]?.passed).length,
+      studioLinks.length,
+      'etapas concluídas',
+    ];
   if (sessionIndex(id) >= 0)
     return [
       'Oficinas',

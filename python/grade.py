@@ -11,7 +11,16 @@ BINARY = {
 }
 UNARY = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 FUNCTIONS = {'log': math.log, 'log1p': math.log1p, 'exp': math.exp,
-             'sqrt': math.sqrt, 'pow': math.pow}
+             'sqrt': math.sqrt, 'pow': math.pow, 'log2': math.log2}
+BUILTINS = {'abs': abs, 'min': min, 'max': max}
+COMPARE = {ast.Gt: operator.gt, ast.GtE: operator.ge, ast.Lt: operator.lt,
+           ast.LtE: operator.le, ast.Eq: operator.eq, ast.NotEq: operator.ne}
+
+
+def scalar(value):
+    if not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError('Use um número real finito.')
+    return value
 
 
 def calculate(node, numbers):
@@ -28,35 +37,43 @@ def calculate(node, numbers):
         case ast.UnaryOp(op=op, operand=value) if type(op) in UNARY:
             return UNARY[type(op)](calculate(value, numbers))
         case ast.BinOp(left=left, op=op, right=right) if type(op) in BINARY:
-            a, b = calculate(left, numbers), calculate(right, numbers)
+            a, b = scalar(calculate(left, numbers)), scalar(calculate(right, numbers))
             if isinstance(op, ast.Pow) and abs(b) > 200:
                 raise ValueError('O expoente está fora do intervalo deste exercício.')
-            return BINARY[type(op)](a, b)
+            return scalar(BINARY[type(op)](a, b))
+        case ast.Attribute(value=ast.Name(id='math'), attr='pi'):
+            return math.pi
+        case ast.Compare(left=left, ops=[op], comparators=[right]) if type(op) in COMPARE:
+            return COMPARE[type(op)](scalar(calculate(left, numbers)), scalar(calculate(right, numbers)))
+        case ast.Call(func=ast.Name(id=name), args=args, keywords=[]) if name in BUILTINS:
+            return BUILTINS[name](*(scalar(calculate(arg, numbers)) for arg in args))
         case ast.Call(func=ast.Attribute(value=ast.Name(id='math'), attr=name), args=args, keywords=[]) if name in FUNCTIONS:
             return FUNCTIONS[name](*(calculate(arg, numbers) for arg in args))
         case _:
             raise ValueError('Use as variáveis do trecho, índices e operações numéricas.')
 
 
-def run(expression, cases):
-    expression = expression.strip()
-    if len(expression) > 180:
-        raise ValueError('Use uma expressão curta.')
-    tree = ast.parse(expression, mode='eval').body
-    return [calculate(tree, case) for case in cases]
-
-
 def check(item):
     try:
-        observed = run(item['answer'], item['cases'])
-        reference = run(item['reference'], item['cases'])
-        correct = all(math.isclose(a, b, abs_tol=1e-9, rel_tol=1e-8)
-                      for a, b in zip(observed, reference, strict=True))
-        return {'correct': correct}
-    except SyntaxError:
+        answer = item['answer'].strip()
+        if len(answer) > 180:
+            return {'correct': False, 'why': 'Use no máximo 180 caracteres.'}
+        tree = ast.parse(answer, mode='eval').body
+        reference = ast.parse(item['reference'], mode='eval').body
+        for case in item['cases']:
+            expected = scalar(calculate(reference, case))
+            failure = {'correct': False, 'case': case, 'expected': expected}
+            try:
+                actual = scalar(calculate(tree, case))
+            except ZeroDivisionError:
+                return {**failure, 'why': 'O denominador ficou igual a zero.'}
+            except (TypeError, ValueError, ArithmeticError, IndexError, RecursionError):
+                return {**failure, 'why': 'Revise as variáveis, operações permitidas e o domínio das funções.'}
+            if not math.isclose(actual, expected, abs_tol=1e-9, rel_tol=1e-8):
+                return {**failure, 'actual': actual}
+        return {'correct': True}
+    except (SyntaxError, ValueError, RecursionError):
         return {'correct': False, 'why': 'A expressão não é sintaxe Python válida.'}
-    except (TypeError, ValueError, ArithmeticError, IndexError, RecursionError):
-        return {'correct': False, 'why': 'A expressão não retornou um número em todos os casos.'}
 
 
 if 'config_json' in globals():

@@ -78,3 +78,11 @@ Em `pratica-pytorch.ipynb`, escreva as funções pedidas e execute os testes de 
 Execute `npm test` com Node 24 e Python 3.10+ para validar os simuladores, portões Python, fórmulas, exemplos de leitura, oficinas, gradientes e equivalência numérica com a referência PyTorch. A suíte padrão usa apenas a biblioteca padrão do Python e as dependências de `npm ci`.
 
 Depois da compilação, `npm run test:browser` verifica navegação móvel, rotas sob `/NeuralMathSite/`, retomada de progresso e execução local em Python. Usa Chrome ou Chromium instalado no sistema. Em outros caminhos, configure a variável `CHROME_PATH` com o executável.
+
+### Da reta à rede neural
+
+Em `#/estufa-1`, arraste as três leituras sintéticas de consumo. A investigação conserva as medições entre as quatro etapas e permite restaurar os valores iniciais. A primeira etapa demonstra a projeção por mínimos quadrados. A segunda usa perturbações opostas para decompor o risco da inclinação em viés quadrático e variância. A terceira mostra intervalos gaussianos para a média e para a próxima leitura sob ruído de variância unitária. A última treina os pesos de uma reta com uma via ReLU opcional e dobra fixa em zero. As duas leituras de validação permanecem fixas.
+
+Cada etapa inclui código Python editável. Na quarta, baixe `estufa-pytorch.ipynb` com os parâmetros do gráfico. O caderno usa PyTorch para conferir o gradiente manual a cada atualização e repetir o treino com a via não linear ligada e desligada. Para executar também os testes do caderno contra o simulador, defina `TORCH_PYTHON` com o caminho para um Python com PyTorch e execute `npm test`.
+
+As 69 unidades da biblioteca incluem uma previsão comparada com o gráfico, um cálculo e um desafio de implementação independente. Para uma nova conclusão, resolva o cálculo e passe nos testes da expressão Python. A primeira falha apresenta o caso de entrada e o resultado esperado. O editor livre e o verificador são separados. O verificador aceita apenas operações numéricas, índices, comparações e funções selecionadas. As conclusões anteriores são preservadas. Tanto os rascunhos quanto o progresso ficam no armazenamento local do navegador.
