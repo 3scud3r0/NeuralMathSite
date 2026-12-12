@@ -3,13 +3,6 @@ import { escapeHtml, codeEditor, bindEditor } from '../python-editor.js';
 import evaluator from './evaluate.py?raw';
 import './style.css';
 
-export function digitIntro() {
-  return `<a class="digit-invite" href="#/digitos-1">
-    <div><small>PROJETO DE PESQUISA · 5 ETAPAS</small><h2>Como a rede lê sua letra?</h2>
-    <p>Desenhe um dígito, explore 1.797 exemplos reais e teste sua rede em outro cenário.</p></div>
-    <span>Abrir projeto →</span></a>`;
-}
-
 export function digitsPage(i, progress) {
   const s = course[i];
   return `<div class="digits">

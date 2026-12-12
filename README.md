@@ -108,3 +108,29 @@ O [caderno de referência](digitos.ipynb) pode ser regenerado com `node scripts/
 Usamos a partição `optdigits.tes` de [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), Alpaydin e Kaynak, UCI, 1998, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distribuída como `load_digits` no scikit-learn. O arquivo local é fornecido no repositório e carregado sob demanda. Para regenerá-lo, execute `python3 scripts/digits.py` com NumPy e scikit-learn instalados. Não são necessários para servir o site. A divisão estratificada com semente 491 reserva 30 imagens por classe para validação e outras 30 para teste. A média e a base de PCA usam exclusivamente o novo treino de 1.197 imagens. Os autores de dígitos podem se repetir nas partições. Estas métricas não reproduzem o protocolo original da UCI e não estimam o desempenho em novos escritores.
 
 Em validação, o protocolo de pesquisa com deslocamento de uma coluna à direita produziu 114 e 265 acertos em 300. A segunda rede acertou 152 casos que a primeira errou e perdeu 1 que a primeira acertou. Uma semente e um deslocamento sintético com recorte não bastam para generalizar a conclusão. O teste exato de McNemar supõe pares independentes.
+
+## Transformer de bolso
+
+Entre em `#/transformer-1` depois das lições de produto interno, regra da cadeia, entropia cruzada e atenção. Em cada etapa, explore a rede, refaça as contas em KaTeX e resolva um cálculo e uma função Python. O projeto salva rascunhos e resultados no navegador. Para finalizar a quinta etapa é preciso também registrar a interpretação do ensaio. A correção automática cobre o cálculo e o código. O texto fica disponível para revisão humana.
+
+1. **Atenção**. Selecione a consulta e uma célula da matriz triangular. Confira os doze produtos e a normalização. Depois decomponha a margem entre o alvo e o concorrente mais forte em uma parcela residual e sete mensagens da última camada. Essa igualdade é contábil. Trocar uma palavra pode alterar várias mensagens de uma vez.
+2. **Treino**. Compare o atalho de copiar o primeiro símbolo com a consulta variável no mesmo conjunto de 288 contextos e com todas as 864 perguntas de treino. Volte a qualquer um dos onze pontos da curva. A cada passo, o Adam usa 32 exemplos com reposição.
+3. **Intervenção**. Troque dois símbolos e restaure uma posição intermediária por vez. Repita o protocolo nas 864 sequências de avaliação. A troca inverte a paridade da regra e uma ativação transplantada pode ficar fora da distribuição. Compare retirar uma camada com substituir a atenção pela média uniforme.
+4. **Preferências**. Ajuste os 48 parâmetros de leitura com DPO ou recompensa esperada exata com penalidade KL em uma decisão de quatro ações. Compare acerto e prêmio com o avaliador sintético que prefere “sol” em parte dos casos. O pós-treino usa as 864 perguntas do treino completo, inclusive quando o treino inicial usou apenas 288.
+5. **Replicação**. Registre uma hipótese antes do ensaio. Compare três treinos pareados, divida as perguntas em erros corrigidos, acertos perdidos e resultados estáveis. Abra uma dessas perguntas no inspetor com a mesma semente. Exporte o protocolo e o histórico do ensaio em JSON.
+
+### Reprodução e limites
+
+Há quatro nomes e quatro símbolos. Três pares e um nome repetido formam a entrada. Das 24 permutações que definem as regras de associação, doze ficam para treino e doze para avaliação por paridade. As perguntas de avaliação compartilham contextos e aparecem durante o desenvolvimento. O experimento é exploratório e mede recuperação de associações nesse vocabulário fechado.
+
+O navegador executa o treino em JavaScript em um Web Worker. As duas camadas têm uma cabeça causal cada, RMSNorm sem ganho, conexões residuais e dimensão 12. Não há vieses nem MLP. As funções de exercício rodam em Python via Pyodide. [Abra o caderno PyTorch](transformer.ipynb) em Jupyter ou Colab ou baixe a versão configurada no laboratório. A implementação em [Python](python/transformer.py) usa autograd e Adam em CPU com precisão dupla. Para regenerar o caderno, execute `node scripts/transformer-notebook.mjs`. Para comparar as duas implementações, execute `TORCH_PYTHON=/caminho/para/python npm test` com PyTorch instalado nesse interpretador.
+
+Resultados de referência com taxa 0,012, treino completo de 240 passos e remoção da primeira camada na avaliação.
+
+| Semente | Acertos em 864 | Após remover | Acertos perdidos | Erros corrigidos |
+| --- | ---: | ---: | ---: | ---: |
+| 42 | 864 | 277 | 587 | 0 |
+| 17 | 486 | 263 | 317 | 94 |
+| 23 | 290 | 242 | 181 | 133 |
+
+A semente 42 foi escolhida por mostrar um caso de sucesso. As outras duas mostram a sensibilidade à inicialização e à ordem dos lotes. Três treinos não bastam para estimar o efeito em uma população de modelos. Na semente 42, o treino de 288 perguntas na primeira posição acerta 288 de 864. Com os mesmos 288 contextos e posições balanceadas, acerta 783. Investigue se a ordem fixa de escolha das perguntas introduz outro atalho.

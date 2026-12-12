@@ -35,7 +35,7 @@ export function memoryMarkup() {
       <form class="prep-question"><label class="gym-field">Acerto esperado (%)<input required inputmode="decimal" name="chance"></label>
         <button class="primary-button">Verificar hipótese</button><p role="status"></p></form>
       <details><summary>Gabarito e limites do experimento</summary><p>As três cores são equiprováveis após a ablação. Cada pergunta vale 1/3 de acerto esperado. Portanto são 108/3 = 36 acertos esperados, ou 33,3%. O teste mede recuperação com nomes conhecidos em um conjunto maior. Para investigar nomes novos, seria preciso representar suas características. Uma tabela de nove números não contém entradas para eles.</p></details>
-      <a class="secondary-button" href="#/atencao">Revisar a lição de atenção →</a>
+      <a class="secondary-button" href="#/atencao">Revisar a lição de atenção →</a><a class="primary-button" href="#/transformer-1">Avançar para o Transformer de bolso →</a>
     </div>`;
 }
 

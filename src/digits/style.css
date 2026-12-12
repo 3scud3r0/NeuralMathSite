@@ -1,44 +1,9 @@
-.digit-invite {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  justify-content: space-between;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  margin: 20px 0;
-  padding: 22px 26px;
-  background: radial-gradient(circle at 89% 25%, var(--accent-soft), transparent 45%), var(--panel);
-}
-.digit-invite small,
 .digit-heading span,
 .digit-label {
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.09em;
   color: var(--accent-strong);
-}
-.digit-invite h2 {
-  font-size: 23px;
-  letter-spacing: -0.04em;
-  margin: 6px 0;
-}
-.digit-invite p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
-}
-.digit-invite span {
-  background: var(--accent-strong);
-  color: var(--panel);
-  font-size: 13px;
-  font-weight: 650;
-  border-radius: 9px;
-  padding: 12px 16px;
-  white-space: nowrap;
-}
-.digit-invite:hover {
-  border-color: var(--accent);
 }
 .digit-heading {
   display: flex;
@@ -590,14 +555,6 @@
   }
 }
 @media (max-width: 760px) {
-  .digit-invite {
-    display: grid;
-    padding: 16px;
-    gap: 10px;
-  }
-  .digit-invite span {
-    justify-self: start;
-  }
   .digit-nav {
     display: flex;
     flex-wrap: wrap;

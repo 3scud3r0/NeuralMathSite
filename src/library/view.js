@@ -1,5 +1,8 @@
+import { projectsPanel } from '../projects.js';
+import { routes as transformerRoutes,unitIndex } from '../transformer/course.js';
+import { transformerPage,bindTransformer } from '../transformer/view.js';
 import { pageKeys, indexFor } from '../digits/course.js';
-import { digitsPage, bindDigits, digitIntro } from '../digits/view.js';
+import { digitsPage, bindDigits } from '../digits/view.js';
 import { studioLinks, studioIndex, studioPage, bindStudio, invitation } from './studio.js';
 import { problems } from './problems.js';
 import { practice, checkList, bindPractice } from './practice.js';
@@ -13,6 +16,7 @@ const fmt = (n) =>
     ? n.toExponential(2).replace('.', ',')
     : Number(n.toFixed(4)).toLocaleString('pt-BR', { maximumFractionDigits: 4 });
 export const libraryLinks = [
+  ...transformerRoutes,
   ...pageKeys,
   ...sessions,
   ...studioLinks,
@@ -38,7 +42,7 @@ function shelf(progress, icon) {
   const completed = chapters.filter((ch) => status(ch, progress)).length;
   return `<div class="hero"><div class="eyebrow">ESTUDO DIRIGIDO · ${completed} DE 69 UNIDADES</div>
     <h1>Biblioteca</h1><p>Escolha um capítulo, experimente com os dados e deduza a solução. Para concluir cada unidade, resolva o cálculo e implemente uma regra em Python que funcione em cenários diferentes.</p></div>
-    ${digitIntro()}
+    ${projectsPanel(progress,icon)}
     ${invitation()}
     <label class="book-search">${icon('search')}<input type="search" placeholder="Buscar um tema nos quatro livros" aria-label="Buscar na biblioteca"></label>
     <div class="book-results" hidden></div>
@@ -71,6 +75,7 @@ function contents(book, progress, icon) {
 }
 
 export function libraryMarkup(id, progress, icon) {
+  if(unitIndex(id)>=0)return transformerPage(unitIndex(id),progress);
   if (indexFor(id) >= 0) return digitsPage(indexFor(id), progress);
   if (studioIndex(id) >= 0) return studioPage(studioIndex(id), progress);
   if (sessionIndex(id) >= 0) return workshopPage(sessionIndex(id), progress);
@@ -171,6 +176,7 @@ function chart(ch, x, pin) {
 }
 
 export function bindLibrary(root, id, progress, save, icon, parse) {
+  if(unitIndex(id)>=0)return bindTransformer(root,unitIndex(id),progress,save,parse);
   const el = (s) => root.querySelector(s);
   if (indexFor(id) >= 0) return bindDigits(root, indexFor(id), progress, save, parse);
   if (studioIndex(id) >= 0) return bindStudio(root, studioIndex(id), progress, save, parse);
@@ -309,6 +315,7 @@ export function bindLibrary(root, id, progress, save, icon, parse) {
 }
 
 export function libraryProgress(id, progress) {
+  if(unitIndex(id)>=0)return ['Transformer',transformerRoutes.filter(([key])=>progress[key]?.passed).length,5,'etapas concluídas'];
   if (indexFor(id) >= 0)
     return ['Dígitos', pageKeys.filter(([key]) => progress[key]?.passed).length, 5, 'etapas concluídas'];
   if (studioIndex(id) >= 0)

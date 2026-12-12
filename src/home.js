@@ -1,4 +1,4 @@
-import { digitIntro } from './digits/view.js';
+import { projectsPanel } from './projects.js';
 import { viewport } from './spatial.js';
 import { acts } from './curriculum.js';
 
@@ -50,7 +50,7 @@ function artwork(id) {
   ];
   return `<svg class="act-art" aria-hidden="true" viewBox="0 0 114 80" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawings[id - 1]}</svg>`;
 }
-export function home(icon, completed, steps, count) {
+export function home(icon, completed, steps, count, progress) {
   const start = 'jornada';
   return `<div class="home-hero">
     <div class="home-hero-content">
@@ -62,7 +62,7 @@ export function home(icon, completed, steps, count) {
     </div>
     ${viewport(icon, true)}
   </div>
-  ${digitIntro()}
+  ${projectsPanel(progress,icon)}
   <section class="course-path">
     <div class="course-path-heading"><h2>Trilha de aprendizado</h2>
       <span>5 atos <b>·</b> 15 lições <b>·</b> ${count} exercícios</span>
