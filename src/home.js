@@ -1,3 +1,4 @@
+import { digitIntro } from './digits/view.js';
 import { viewport } from './spatial.js';
 import { acts } from './curriculum.js';
 
@@ -61,6 +62,7 @@ export function home(icon, completed, steps, count) {
     </div>
     ${viewport(icon, true)}
   </div>
+  ${digitIntro()}
   <section class="course-path">
     <div class="course-path-heading"><h2>Trilha de aprendizado</h2>
       <span>5 atos <b>·</b> 15 lições <b>·</b> ${count} exercícios</span>

@@ -103,6 +103,57 @@ try {
   assert.match(await el('.python-code').inputValue(), /1, 0.6, False/);
   await el('.python-run').click();
   await el('.python-output').filter({ hasText: 'Validação 0.25' }).waitFor({ timeout: 45000 });
+  await visit('digitos-1', '.space-digits canvas');
+  await el('[data-group="4"]').click();
+  assert.match(await el('[data-origin]').textContent(), /REAL 4/);
+  await el('[name=keep]').press('End');
+  await el('.restore-view').filter({ hasText: '100%' }).waitFor();
+  await el('[data-action=clear]').click();
+  await el('.digit-pad').press('Space');
+  assert.match(await el('[data-origin]').textContent(), /DESENHO LIVRE/);
+  await el('.prep-question input').fill('4');
+  await el('.prep-question .primary-button').click();
+  await el('.python-run').click();
+  await el('.python-output').filter({ hasText: 'Resultado esperado' }).waitFor({ timeout: 45000 });
+  await el('.python-code').fill(
+    'def codificar(x, media, eixos):\n    return [sum((a-b)*c for a,b,c in zip(x,media,u)) for u in eixos]',
+  );
+  await el('.python-run').click();
+  await el('.digit-verdict').filter({ hasText: 'quatro cenários passaram' }).waitFor({ timeout: 45000 });
+  await visit('digitos-2', '.digit-matrix');
+  assert.equal(await el('.progress-card progress').getAttribute('value'), '1');
+  assert.match(await el('[data-origin]').textContent(), /DESENHO LIVRE/);
+  await el('.case-list button').first().click();
+  assert.match(await el('[data-origin]').textContent(), /VALIDAÇÃO/);
+  await visit('digitos-3', '.evidence');
+  await el('[data-action=peak]').click();
+  await el('[name=alpha]').press('End');
+  await visit('digitos-4', '.train-status');
+  await el('.train-status').filter({ hasText: 'Treino concluído' }).waitFor();
+  assert.match(await el('.validation-view').textContent(), /277 de 300/);
+  await el('[name=target]').press('Home');
+  await el('[name=amount]').press('End');
+  assert.match(await el('.sensitivity-result').textContent(), /Probabilidade de 0/);
+  await el('[name=epoch]').press('Home');
+  assert.match(await el('.training-detail').textContent(), /época 0/);
+  await visit('digitos-5', '[data-testar]');
+  assert.equal(await el('[data-testar]').isDisabled(), true);
+  await el('.trial-field textarea')
+    .first()
+    .fill('B deve reconhecer mais dígitos porque praticou o deslocamento.');
+  await el('[data-validar]').click();
+  await el('.trial-out').filter({ hasText: '265 / 300' }).waitFor();
+  await el('[data-testar]').click();
+  await el('.trial-notes textarea').fill(
+    'O treino mudou o resultado. Testaria novas pessoas para conferir o efeito.',
+  );
+  await el('[data-register]').click();
+  const report = page.waitForEvent('download');
+  await el('[data-report]').click();
+  assert.equal((await report).suggestedFilename(), 'relatorio-digitos.json');
+  await page.reload();
+  await el('.trial-out').filter({ hasText: 'Teste reservado' }).waitFor();
+  assert.ok(await el('[data-testar]').isDisabled());
   await visit('oficina-1', '.workshop');
   await el('[data-run]').click();
   await el('.workshop-results svg').waitFor({ timeout: 45000 });

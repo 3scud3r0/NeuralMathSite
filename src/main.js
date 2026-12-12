@@ -191,13 +191,14 @@ function sidebar(id, studyAct) {
           ['inicio', 'grid', 'Visão geral'],
           ['jornada', 'book', 'Jornada guiada'],
           ['biblioteca', 'library', 'Biblioteca'],
+          ['digitos-1', 'flask', 'Projeto Dígitos'],
           ['espaco', 'cube', 'Laboratório 3D'],
           ['pratica', 'tasks', 'Exercícios'],
           ['construtor', 'code', 'Construtor de redes'],
         ]
           .map(
             ([key, glyph, label]) => `
-          <a class="home-link ${id === key || (key === 'biblioteca' && libraryTitle(id)) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
+          <a class="home-link ${id === key || (key === 'digitos-1' && id.startsWith('digitos-')) || (key === 'biblioteca' && libraryTitle(id) && !id.startsWith('digitos-')) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
           )
           .join('')}</div>
         <div class="nav-label">TRILHA DE ESTUDOS</div>

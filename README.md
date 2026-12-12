@@ -86,3 +86,25 @@ Em `#/estufa-1`, arraste as três leituras sintéticas de consumo. A investigaç
 Cada etapa inclui código Python editável. Na quarta, baixe `estufa-pytorch.ipynb` com os parâmetros do gráfico. O caderno usa PyTorch para conferir o gradiente manual a cada atualização e repetir o treino com a via não linear ligada e desligada. Para executar também os testes do caderno contra o simulador, defina `TORCH_PYTHON` com o caminho para um Python com PyTorch e execute `npm test`.
 
 As 69 unidades da biblioteca incluem uma previsão comparada com o gráfico, um cálculo e um desafio de implementação independente. Para uma nova conclusão, resolva o cálculo e passe nos testes da expressão Python. A primeira falha apresenta o caso de entrada e o resultado esperado. O editor livre e o verificador são separados. O verificador aceita apenas operações numéricas, índices, comparações e funções selecionadas. As conclusões anteriores são preservadas. Tanto os rascunhos quanto o progresso ficam no armazenamento local do navegador.
+
+## Projeto Dígitos
+
+Entre em `#/digitos-1` pela página inicial, pela biblioteca ou pela jornada. O desenho em 8 × 8 acompanha as etapas. Use o mouse, toque ou mova o cursor com as setas e pressione espaço para pintar ou apagar. A consulta desenhada não é adicionada ao treino.
+
+| Etapa | Experimento |
+| --- | --- |
+| Geometria | Gire a nuvem 3D dos dados de treino, isole uma classe e compare a reconstrução em diferentes dimensões com o resíduo original. |
+| Vizinhos | Compare os votos de k vizinhos em diferentes subespaços de PCA. Abra exemplos da matriz de confusão clicando nas células. |
+| Evidência | Mude o limiar de presença e a suavização em um modelo de Bernoulli. Inspecione as contribuições de cada pixel para a razão de probabilidades. |
+| Rede | Treine uma rede densa com ReLU e SGD em um worker local. Reveja pesos e métricas de qualquer época e compare uma previsão linear do gradiente da imagem com o efeito medido de uma mudança de pixels. |
+| Pesquisa | Registre uma hipótese, compare um par de treinos com e sem translação, valide, consulte o teste e exporte um relatório com as decisões por imagem. |
+
+Cada etapa tem uma demonstração, um cálculo e uma função Python para depurar no Pyodide com quatro cenários. A etapa de pesquisa inclui uma reflexão registrada sem avaliação semântica automática. A primeira consulta ao teste fica registrada no armazenamento da origem e do navegador. Isso é uma convenção de estudo. Os exemplos e rótulos estão disponíveis no arquivo local e no caderno para reprodução.
+
+O [caderno de referência](digitos.ipynb) pode ser regenerado com `node scripts/digit-notebook.mjs`. As duas últimas etapas geram um caderno Jupyter com pixels, rótulos e pesos iniciais incorporados. A etapa de rede exporta a largura, taxa e época exibidas. A de pesquisa exporta o protocolo pareado de 12 épocas e o deslocamento escolhido. O PyTorch roda no Colab ou Jupyter com CPU e precisão dupla. O caderno testa a SVD, os gradientes e a comparação pareada. O teste reservado começa desativado.
+
+### Origem e limites dos dados
+
+Usamos a partição `optdigits.tes` de [Optical Recognition of Handwritten Digits](https://doi.org/10.24432/C50P49), Alpaydin e Kaynak, UCI, 1998, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distribuída como `load_digits` no scikit-learn. O arquivo local é fornecido no repositório e carregado sob demanda. Para regenerá-lo, execute `python3 scripts/digits.py` com NumPy e scikit-learn instalados. Não são necessários para servir o site. A divisão estratificada com semente 491 reserva 30 imagens por classe para validação e outras 30 para teste. A média e a base de PCA usam exclusivamente o novo treino de 1.197 imagens. Os autores de dígitos podem se repetir nas partições. Estas métricas não reproduzem o protocolo original da UCI e não estimam o desempenho em novos escritores.
+
+Em validação, o protocolo de pesquisa com deslocamento de uma coluna à direita produziu 114 e 265 acertos em 300. A segunda rede acertou 152 casos que a primeira errou e perdeu 1 que a primeira acertou. Uma semente e um deslocamento sintético com recorte não bastam para generalizar a conclusão. O teste exato de McNemar supõe pares independentes.

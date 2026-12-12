@@ -1,0 +1,12 @@
+Optical Recognition of Handwritten Digits
+E. Alpaydin e C. Kaynak (1998). UCI Machine Learning Repository.
+https://doi.org/10.24432/C50P49
+https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+O NeuralMath usa as 1.797 observações da partição optdigits.tes, distribuída por
+scikit-learn como load_digits. Reordenamos e repartimos essas observações
+por classe. As intensidades são divididas por 16 durante o uso. A média,
+os eixos e as frações de variância de PCA foram calculados no novo treino.
+As partições desta atividade não equivalem às da avaliação original.

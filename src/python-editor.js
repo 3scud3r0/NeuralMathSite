@@ -18,7 +18,7 @@ export function codeEditor(source) {
   </div>`;
 }
 
-export function bindEditor(container, { source, filename = 'exemplo.py', prepare, onResult, onRun } = {}) {
+export function bindEditor(container, { source, filename = 'exemplo.py', prepare, onResult, onRun, runner } = {}) {
   const textarea = container.querySelector('.python-code');
   const output = container.querySelector('.python-output');
   const status = container.querySelector('.python-status');
@@ -32,6 +32,7 @@ export function bindEditor(container, { source, filename = 'exemplo.py', prepare
 
   function finish(message) {
     running = false;
+    if (runner) textarea.readOnly = false;
     clearTimeout(timer);
     run.disabled = false;
     reset.disabled = false;
@@ -86,11 +87,12 @@ export function bindEditor(container, { source, filename = 'exemplo.py', prepare
     }
     onRun?.();
     running = true;
+    if (runner) textarea.readOnly = true;
     run.disabled = true;
     reset.disabled = true;
     stop.hidden = false;
     timer = setTimeout(() => terminate('Execução interrompida após 60 segundos.'), 60000);
-    worker.postMessage({ code: textarea.value, config, runtime });
+    worker.postMessage({ code: runner ?? textarea.value, config, runtime });
   });
 
   stop.addEventListener('click', () => terminate('Execução interrompida.'));
@@ -109,7 +111,7 @@ export function bindEditor(container, { source, filename = 'exemplo.py', prepare
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   textarea.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' || event.isComposing) return;
+    if (textarea.readOnly || event.key !== 'Enter' || event.isComposing) return;
     event.preventDefault();
     if (event.ctrlKey || event.metaKey) {
       run.click();
