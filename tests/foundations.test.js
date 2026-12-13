@@ -20,7 +20,7 @@ test('O grafo se resolve sobre as rotas e portões reais da referência', async 
   });
   try {
     const { graph } = await server.ssrLoadModule('/src/foundations/catalog.js');
-    assert.equal(graph.size, 135);
+    assert.equal(graph.size, 143);
     for (const node of graph.values()) {
       const old = archive.records[node.id];
       assert.ok(old?.gate || one(node.id), node.id);
@@ -80,7 +80,7 @@ test('IDs, dependências, níveis, conteúdo, exercícios e ciclos obrigatórios
   assert.throws(() => validate({ ...node, requires: ['b'] }, { ...b, level: 2 }), /Nível/);
   assert.throws(() => validate({ ...node, formulas: [] }, b), /incompleta/);
 });
-test('As onze aulas mostram resultados numéricos em todos os extremos e têm duas famílias de exercícios', () => {
+test('Todas as aulas mostram resultados numéricos em todos os extremos e têm duas famílias de exercícios', () => {
   for (const c of courses) {
     assert.ok(c.reference[1].startsWith('https://'));
     for (const [, , f] of [...c.proof, ...c.code]) katex.renderToString(f, { throwOnError: true });
@@ -124,7 +124,7 @@ test('Invariantes de divisão, proporção, estabilidade e convexidade da leitur
       }
     }
 });
-test('CPython executa os 56 casos e o código editado não recebe crédito pelos exemplos', () => {
+test('CPython executa os casos de todas as unidades e o código editado não recebe crédito pelos exemplos', () => {
   const payload = courses.map((c) => ({
     args: c.args,
     source: solution(c),
@@ -158,7 +158,7 @@ print(json.dumps(answers))
   const pairs = JSON.parse(output);
   assert.equal(
     pairs.reduce((s, [n]) => s + n, 0),
-    56,
+    101,
   );
   pairs.forEach(([, value], i) =>
     assert.ok(Math.abs(courses[i].calc(...courses[i].controls.map((r) => r[3])) - value) < 1e-9),
@@ -216,4 +216,67 @@ test('Contraexemplos satisfazem as hipóteses e invalidam a alegação', () => {
   assert.equal(refutation('dividir').check([8, 4]).refuted, false);
   assert.equal(refutation('fracao').check([3, 4]).valid, false);
   assert.equal(refutation('mistura').check([1, 9]).refuted, true);
+});
+
+import { chains } from '../src/foundations/proofs.js';
+import { parts } from '../src/foundations/symbols.js';
+test('Sondagem recomenda bases em ordem, sem dar crédito. Provas e símbolos levam a conceitos reais', async () => {
+  const server = await createServer({
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'silent',
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const { recommendation } = await server.ssrLoadModule('/src/foundations/diagnostic.js');
+    const { graph } = await server.ssrLoadModule('/src/foundations/catalog.js');
+    const history = empty();
+    for (const kind of ['pular', 'sondagem', 'prova'])
+      history.events.push({ id: 'pares', date: 1, version: 1, pass: kind !== 'pular', kind, variant: 0 });
+    assert.deepEqual(restore(JSON.stringify(history)), history);
+    const ev = evidence(history, 'pares');
+    assert.equal(ev.completed, false);
+    assert.equal(ev.due, null);
+    assert.ok(ev.passed('prova'));
+    const rec = recommendation(
+      new Map([
+        ['pares', false],
+        ['acumular', true],
+        ['decisao', false],
+      ]),
+      history,
+    );
+    assert.equal(rec.path.at(-1), 'pares');
+    assert.ok(rec.path.includes('nomes') && !rec.path.includes('acumular'));
+    assert.ok(rec.path.indexOf('nomes') < rec.path.indexOf('decisao'));
+    assert.equal(courses.filter((c) => parts(c.id).length).length, 8);
+    for (const c of courses) {
+      for (const [expr, description, id] of parts(c.id)) {
+        assert.ok(graph.has(id) && description.length > 15);
+        katex.renderToString(expr, { throwOnError: true, strict: 'error' });
+      }
+      if (!chains[c.id]) continue;
+      assert.ok(graph.get(c.id).exercises.includes(c.id + '/prova'));
+      for (const [, expr] of chains[c.id].steps)
+        katex.renderToString(expr, { throwOnError: true, strict: 'error' });
+    }
+  } finally {
+    await server.close();
+  }
+});
+test('Propriedades do produto, da parcela fixa e da atualização em entradas com sinal', () => {
+  for (let x = -5; x <= 5; x++)
+    for (let y = -5; y <= 5; y++)
+      for (let w = -5; w <= 5; w++) {
+        assert.equal(one('pares').calc(x, y, w, 3), one('pares').calc(w, 3, x, y));
+        assert.equal(one('pares').calc(x + 1, y, w, 3) - one('pares').calc(x, y, w, 3), w);
+        const f = one('linhas').calc;
+        assert.equal(f(1, x, y, w) - f(0, x, y, w), 2 * x + 2 * y);
+        for (const label of [0, 1]) {
+          const b = y;
+          const v = one('correcao').calc(x, w, b, label);
+          const e = label - Number(x * w + b >= 0);
+          assert.equal(0 + (v - w) * x, 0 + e * x * x);
+        }
+      }
 });

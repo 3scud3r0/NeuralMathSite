@@ -3,7 +3,18 @@ export const storageKey = 'neuralmath:fundamentos:v1';
 const day = 86400000;
 const known = new Set(start.map(([id]) => id));
 export const empty = () => ({ version: 1, events: [], notes: {}, drafts: {}, bookmarks: [] });
-const actions = ['calculo', 'transferencia', 'python', 'pista', 'solucao', 'refutacao'];
+const actions = [
+  'calculo',
+  'transferencia',
+  'python',
+  'pista',
+  'solucao',
+  'refutacao',
+  'prova',
+  'projeto',
+  'sondagem',
+  'pular',
+];
 export function restore(text) {
   if (text.length > 2000000) throw Error('Arquivo maior que 2 MB.');
   const data = JSON.parse(text);
@@ -34,7 +45,12 @@ export function restore(text) {
   }
   for (const key of ['notes', 'drafts']) {
     for (const [id, s] of Object.entries(data[key])) {
-      if (!known.has(id) || typeof s !== 'string' || s.length > 5000) throw Error('Texto incompatível.');
+      if (
+        (!known.has(id) && !(key === 'drafts' && id === 'primeiro-modelo')) ||
+        typeof s !== 'string' ||
+        s.length > 5000
+      )
+        throw Error('Texto incompatível.');
       out[key][id] = s;
     }
   }
@@ -47,7 +63,7 @@ export function restore(text) {
 export function evidence(data, id, now = Date.now()) {
   const events = data.events.filter((e) => e.id === id);
   const attempted = events.filter((e) =>
-    ['calculo', 'transferencia', 'python', 'refutacao'].includes(e.kind),
+    ['calculo', 'transferencia', 'python', 'refutacao', 'prova', 'projeto'].includes(e.kind),
   );
   const passed = (k) => attempted.some((e) => e.kind === k && e.pass);
   const completed = ['calculo', 'transferencia', 'python'].every(passed);
@@ -60,7 +76,7 @@ export function evidence(data, id, now = Date.now()) {
       assisted = true;
       continue;
     }
-    if (e.kind === 'refutacao') continue;
+    if (['refutacao', 'prova', 'projeto', 'sondagem', 'pular'].includes(e.kind)) continue;
     if (!e.pass) {
       due = e.date + day;
       retained = 0;

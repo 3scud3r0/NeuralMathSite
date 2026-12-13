@@ -1,3 +1,6 @@
+import { bindSymbols } from './symbols.js';
+import { bindProof, chains } from './proofs.js';
+import { diagnostic } from './diagnostic.js';
 import { bindRefutation } from './refutations.js';
 import { graph } from './catalog.js';
 import { itinerary } from './graph.js';
@@ -13,15 +16,27 @@ const tex = (source, displayMode = false) => katex.renderToString(source, { disp
 const day = (date) => new Date(date).toLocaleDateString('pt-BR');
 const route = (key, title, cls = '') => `<a href="#/${key}" class="${cls}">${esc(title)}</a>`;
 const mapLink = (key) => route('mapa/' + key, graph.get(key).title);
-const nav = `<nav class="nm-nav" aria-label="Ferramentas de estudo">${route('mapa', 'Mapa do conhecimento')} ${route('caderno', 'Caderno de estudos')}</nav>`;
+const nav = `<nav class="nm-nav" aria-label="Ferramentas de estudo">${route('mapa', 'Mapa do conhecimento')}${route('diagnostico', 'Por onde começar?')} ${route('primeiro-modelo', 'Meu primeiro classificador')} ${route('caderno', 'Caderno de estudos')}</nav>`;
 const names = {
   refutacao: 'Contraexemplo',
+  projeto: 'Treino independente',
+  prova: 'Prova guiada',
+  sondagem: 'Diagnóstico',
+  pular: 'Diagnóstico pulado',
   calculo: 'Cálculo',
   transferencia: 'Transferência',
   python: 'Python',
   pista: 'Pista',
   solucao: 'Gabarito',
 };
+const seen = (id) => [
+  'calculo',
+  'transferencia',
+  'python',
+  'refutacao',
+  ...(chains[id] ? ['prova'] : []),
+  ...(id === 'correcao' ? ['projeto'] : []),
+];
 const normalize = (s) =>
   s
     .toLowerCase()
@@ -125,7 +140,9 @@ function journal(root, data, state, save) {
        i,
      ) => `<details><summary>${data.bookmarks.includes(id) ? '★ ' : ''}${i + 1}. ${title} · ${['calculo', 'transferencia', 'python'].filter(ev.passed).length}/3</summary>
  <p>${ev.errors} erros · ${ev.retained} recuperações após o prazo. ${dateLine(ev)}</p>
- <div class="nm-tags">${['calculo', 'transferencia', 'python', 'refutacao'].map((k) => `<span>${ev.passed(k) ? '✓' : '○'} ${names[k]}</span>`).join('')}</div>
+ <div class="nm-tags">${seen(id)
+   .map((k) => `<span>${ev.passed(k) ? '✓' : '○'} ${names[k]}</span>`)
+   .join('')}</div>
  <blockquote>${esc(data.notes[id] || 'Nenhuma anotação.')}</blockquote>
  ${route(id, 'Retomar atividade →', 'secondary-button')}
  <ol>${ev.events
@@ -139,7 +156,7 @@ function journal(root, data, state, save) {
    )
    .join('')}</section>
  <section class="learning-card nm-plan"><h2>Levar o caderno para outro navegador</h2>
- <p>O arquivo inclui as onze atividades novas, com anotações, histórico, marcadores e código. Revise o conteúdo antes de compartilhá-lo. A jornada antiga mantém seu próprio armazenamento.</p>
+ <p>O arquivo inclui as ${rows.length} atividades de Primeiros passos, com anotações, histórico, marcadores e código. Revise o conteúdo antes de compartilhá-lo. A jornada antiga mantém seu próprio armazenamento.</p>
  <div class="nm-actions"><button class="primary-button" data-export>Exportar JSON</button><label class="secondary-button">Ler arquivo<input type="file" accept=".json" data-import></label></div>
  <button class="secondary-button" data-backup hidden>Ler a cópia anterior</button><p role="status" data-import-info></p><button class="secondary-button" data-apply hidden>Substituir este caderno e guardar cópia anterior</button></section>`;
   root.querySelector('[data-export]').onclick = () => {
@@ -216,18 +233,19 @@ function renderUnit(root, u, data, save) {
  <div class="nm-tip"><b>Faça uma previsão</b><p>${u.try}</p></div><p><b>Objetivo</b> · ${u.aim}</p></section>
  <section data-part="1" class="learning-card nm-plan" hidden><h2>Números na mão</h2><p>${u.hand}</p>
  ${u.proof.map(([title, body, f], j) => `<details ${j ? '' : 'open'}><summary>${j + 1}. ${title}</summary><p>${body}</p>${tex(f, true)}<div class="nm-tags">${route(focusPath(u), 'Fundamentos da fórmula →')}${u.requires.map(mapLink).join('')}</div></details>`).join('')}
- <h3>Onde a regra pode falhar?</h3><p>${u.limit}</p><h3>Ligação com IA</h3><p>${u.application}</p>
+ <div data-symbols></div><h3>Onde a regra pode falhar?</h3><p>${u.limit}</p><h3>Ligação com IA</h3><p>${u.application}</p>
  <a class="nm-reference" href="${u.reference[1]}" target="_blank" rel="noreferrer">${u.reference[0]} ↗</a></section>
  <section data-part="2" class="learning-card nm-plan" hidden><h2>Da conta ao código</h2>${codePanel(u)}</section>
  <section data-part="3" class="learning-card nm-plan" hidden><h2>Reconstrua sem consultar</h2>
  <p>Responda uma conta e depois transfira a ideia para outra situação. A implementação tem seus próprios testes na etapa 3.</p>
- <div class="nm-exercise"></div><div class="nm-transfer"></div><div class="nm-refutation"></div>
+ <div class="nm-exercise"></div><div class="nm-transfer"></div><div class="nm-refutation"></div><div class="nm-proof"></div>
  <h3>Para explicar a outra pessoa</h3><p>Escreva por que a regra funciona, cite uma hipótese e dê um exemplo em que ela falha. Confira os três pontos com a dedução. Esta reflexão é autoavaliada.</p>
  <div class="nm-tags">Continue explorando ${node.dependents.map(mapLink).join('')}</div></section>
  <div class="nm-actions nm-turn"><button class="secondary-button" data-back>← Voltar</button><button class="primary-button" data-forward></button></div>
  <div class="nm-evidence" role="status"></div>
  <details class="nm-personal"><summary>Minhas anotações e previsão</summary><label>O que espero observar? O que aconteceu?<textarea rows="4" maxlength="4500"></textarea></label>
  <button class="secondary-button" data-star></button></details>
+ ${u.id === 'correcao' ? '<div class="nm-actions"><a class="primary-button" href="#/primeiro-modelo">Treinar meu primeiro classificador →</a><a class="secondary-button" href="#/preparacao">Continuar em Python →</a></div>' : ''}
  <nav class="nm-bottom">${i ? route(courses[i - 1].id, '← ' + courses[i - 1].title) : route('jornada', 'Jornada guiada')}${route(courses[i + 1]?.id ?? 'atencao', (courses[i + 1]?.title ?? 'Atenção nas redes') + ' →')}</nav>`;
   const area = el('.nm-personal textarea');
   area.value = data.notes[u.id] ?? '';
@@ -250,7 +268,7 @@ function renderUnit(root, u, data, save) {
     progress(root, data);
     const ev = evidence(data, u.id);
     el('.nm-evidence').innerHTML =
-      ['calculo', 'transferencia', 'python', 'refutacao']
+      seen(u.id)
         .map((k) => `<span>${ev.passed(k) ? '✓' : '○'} ${names[k]}</span>`)
         .join('') +
       '<small>' +
@@ -318,6 +336,8 @@ function renderUnit(root, u, data, save) {
   exercise('calculo', '.nm-exercise', u.exercise);
   exercise('transferencia', '.nm-transfer', u.transfer);
   bindRefutation(el('.nm-refutation'), u.id, record);
+  bindSymbols(el('[data-symbols]'), u, graph);
+  bindProof(el('.nm-proof'), u.id, record);
   let stage = 0;
   const buttons = [...root.querySelectorAll('[data-section]')];
   function display(j, focus = true) {
@@ -369,8 +389,21 @@ export function mount(host, id, state) {
         warning();
       }
   };
+  if (id === 'primeiro-modelo') {
+    let cleanup;
+    import('./workshop.js')
+      .then(({ workshop }) => {
+        if (root.isConnected) cleanup = workshop(root, nav, data, save);
+      })
+      .catch((error) => {
+        root.textContent = 'Não foi possível carregar o projeto. Recarregue a página.';
+        console.error(error);
+      });
+    return () => cleanup?.();
+  }
   progress(root, data);
   if (id === 'mapa' || id.startsWith('mapa/')) showMap(root, id.split('/')[1], data, state);
+  else if (id === 'diagnostico') diagnostic(root, nav, data, save);
   else if (id === 'caderno') journal(root, data, state, save);
   else
     return renderUnit(

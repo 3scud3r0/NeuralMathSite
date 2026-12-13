@@ -9,7 +9,7 @@ ALLOWED = (ast.Module, ast.FunctionDef, ast.arguments, ast.arg, ast.Return, ast.
            ast.Name, ast.Load, ast.Store, ast.Constant, ast.BinOp, ast.UnaryOp,
            ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow,
            ast.USub, ast.UAdd, ast.Call, ast.If, ast.Compare, ast.Eq, ast.NotEq,
-           ast.Lt, ast.Gt, ast.LtE, ast.GtE, ast.For, ast.Subscript)
+           ast.Lt, ast.Gt, ast.LtE, ast.GtE, ast.For, ast.Subscript, ast.Raise)
 FUNCTIONS = dict(len=len, min=min, max=max, exp=math.exp, abs=abs, range=range)
 
 
@@ -36,6 +36,15 @@ def validate(tree, names):
         raise ValueError("Mantenha a primeira linha do modelo.")
     if len(list(ast.walk(tree))) > 240:
         raise ValueError("Use até 240 elementos de sintaxe.")
+    # A única exceção admitida é a recusa explícita de uma entrada.
+    raises = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Raise):
+            call = node.exc
+            if (node.cause or not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+                    or call.func.id != 'ValueError' or call.args or call.keywords):
+                raise ValueError("Use apenas raise ValueError() para rejeitar dimensões inválidas.")
+            raises.add(call)
     for n in ast.walk(tree):
         if not isinstance(n, ALLOWED) or (isinstance(n, ast.FunctionDef) and n is not f):
             raise ValueError("Operação fora do subconjunto didático na linha " + str(getattr(n, "lineno", "?")))
@@ -43,7 +52,7 @@ def validate(tree, names):
             raise ValueError("Use nomes sem sublinhado inicial.")
         if isinstance(n, ast.Constant):
             numeric(n.value)
-        if isinstance(n, ast.Call) and (not isinstance(n.func, ast.Name) or n.func.id not in FUNCTIONS):
+        if isinstance(n, ast.Call) and n not in raises and (not isinstance(n.func, ast.Name) or n.func.id not in FUNCTIONS):
             raise ValueError("Chamadas permitidas neste exercício incluem len, range, abs, min, max e exp.")
         if isinstance(n, ast.Assign) and (len(n.targets) != 1 or not isinstance(n.targets[0], ast.Name)):
             raise ValueError("Atribua um único nome por vez.")
@@ -63,12 +72,16 @@ class Budget(ast.NodeTransformer):
         return ast.copy_location(checked(node), node)
 
 
+class RejectedInput(ValueError):
+    """Distingue recusa do aluno de erros do avaliador e do interpretador."""
+
+
 def run(config):
     import sys
     tree = ast.parse(config['source'])
     validate(tree, config['args'])
     code = compile(ast.fix_missing_locations(Budget().visit(tree)), "passos.py", "exec")
-    env = dict(__builtins__={}, **FUNCTIONS, _number=numeric, _power=bounded_power)
+    env = dict(__builtins__={}, ValueError=RejectedInput, **FUNCTIONS, _number=numeric, _power=bounded_power)
     exec(code, env)
     result = dict(steps=[], passed=0, total=len(config['cases']))
     current = None
@@ -102,13 +115,20 @@ def run(config):
             sys.settrace(trace)
             actual = numeric(env["resolver"](*args))
         except Exception as exc:
-            result["error"] = f"{type(exc).__name__} · {exc}"
+            if index and target == 'ValueError' and type(exc) is RejectedInput:
+                result["passed"] += 1
+                continue
+            result["error"] = ("ValueError · entrada recusada pela função."
+                               if type(exc) is RejectedInput else f"{type(exc).__name__} · {exc}")
             result["input"] = args
             break
         finally:
             sys.settrace(old_trace)
         if index == 0:
             result["value"] = actual
+        elif target == 'ValueError':
+            result.update(input=args, actual=actual, expected=target)
+            break
         elif not math.isclose(actual, target, rel_tol=1e-8, abs_tol=1e-10):
             result.update(input=args, actual=actual, expected=target)
             break

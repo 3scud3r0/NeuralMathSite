@@ -1,3 +1,4 @@
+import { chains } from './proofs.js';
 import { refutation } from './refutations.js';
 import { courses } from './lessons.js';
 import { start } from './index.js';
@@ -107,7 +108,8 @@ function add(id, c, level, group, info) {
     ...info,
   });
 }
-for (const [i, c] of courses.entries()) {
+for (const c of courses) {
+  if (chains[c.id]?.steps.length) exercises.add(c.id + '/prova');
   if (refutation(c.id).check(refutation(c.id).witness).refuted) exercises.add(c.id + '/refutacao');
   for (const k of ['calculo', 'transferencia', 'python']) {
     if (
@@ -117,16 +119,25 @@ for (const [i, c] of courses.entries()) {
     )
       exercises.add(c.id + '/' + k);
   }
-  add(c.id, c, i < 8 ? 0 : 1, 'Primeiros passos', {
-    exercises: ['calculo', 'transferencia', 'python', 'refutacao'].map((k) => c.id + '/' + k),
-    criteria: c.task,
-    lab: c.try,
-    reference: c.reference,
-    formulas: c.proof.map((r) => r[2]),
-    implementation: c.task,
-    application: c.application,
-    proof: c.proof.map((r) => r[0]),
-  });
+  add(
+    c.id,
+    c,
+    ['exponencial', 'softmax', 'mistura', 'pares', 'linhas', 'correcao'].includes(c.id) ? 1 : 0,
+    'Primeiros passos',
+    {
+      recommended: c.recommended ?? [],
+      exercises: ['calculo', 'transferencia', 'python', 'refutacao', ...(chains[c.id] ? ['prova'] : [])].map(
+        (k) => c.id + '/' + k,
+      ),
+      criteria: c.task,
+      lab: c.try,
+      reference: c.reference,
+      formulas: c.proof.map((r) => r[2]),
+      implementation: c.task,
+      application: c.application,
+      proof: c.proof.map((r) => r[0]),
+    },
+  );
 }
 basics.forEach((c, i) => {
   const id = 'base-' + i;
@@ -136,6 +147,7 @@ basics.forEach((c, i) => {
 for (const [id, c] of Object.entries({ ...lessons, ...advancedLessons })) {
   const depth = deeperMath[id];
   add(id, c, 2, 'Atos', {
+    recommended: { vetores: ['pares'], matrizes: ['linhas'], camadas: ['correcao'] }[id] ?? [],
     description: c.description,
     aim: c.labIntro,
     reference: [depth.paper, depth.url],

@@ -9,7 +9,7 @@ export function codePanel(u) {
  <p>Um computador executa instruções sobre dados guardados na memória. Um programa escreve essas instruções numa linguagem. Aqui o interpretador Python recebe os valores escolhidos no laboratório, executa a função e nos devolve o resultado.</p>
  <p>Uma função reúne instruções sob um nome. <code>def</code> inicia a definição. <code>resolver</code> é o nome. Os nomes entre parênteses recebem as entradas na ordem dos controles. Os dois pontos anunciam o corpo e quatro espaços no início de cada linha mostram o que pertence a ele.</p>
  <p>Em Python, <code>=</code> associa o nome à esquerda ao valor calculado à direita. <code>return</code> encerra a chamada e envia o valor de volta. Um inteiro é <code>int</code>, uma aproximação em ponto flutuante é <code>float</code> e uma sequência de valores entre colchetes é uma lista, <code>list</code>. Em código, escreva 0.5 para representar 0,5.</p>
- <p>O interpretador registra o estado da função nas linhas executáveis. Uma chamada começa com as entradas já atribuídas. Os botões percorrem o registro de uma execução terminada. O verificador admite operações aritméticas, comparações, if, for e as chamadas len, min, max, range, abs e exp. Não há importação de módulos nesta atividade.</p></details>
+ <p>O interpretador registra o estado da função nas linhas executáveis. Uma chamada começa com as entradas já atribuídas. Os botões percorrem o registro de uma execução terminada. O verificador admite operações aritméticas, comparações, if, for e as chamadas len, min, max, range, abs e exp. Use raise ValueError() para recusar dimensões inválidas. Não há importação de módulos nesta atividade.</p></details>
  <div class="nm-call"></div>
  <label class="nm-code-label">Sua implementação<textarea class="nm-source" rows="7" spellcheck="false" maxlength="3200" autocomplete="off"></textarea></label>
  <div class="nm-actions">
@@ -36,7 +36,7 @@ export function bindCode(root, u, values, saveDraft, record, draft) {
     pos = 0,
     studying = false,
     previous;
-  let original = draft ?? signature(u) + '\n    return 0';
+  let original = draft ?? signature(u) + (u.blank ? '\n    ' : '\n    return 0');
   source.value = original;
   function finish() {
     clearTimeout(timer);
@@ -77,8 +77,11 @@ export function bindCode(root, u, values, saveDraft, record, draft) {
       source.value === solution(u)
         ? u.code[step.line - 2]?.[1]
         : 'Código editado. Compare o estado observado antes e depois desta instrução.';
-    const cell = (v) => (v ? show(v.value) + ' <small>' + esc(v.type) + '</small>' : '—');
+    const shape = (v) =>
+      Array.isArray(v) ? ' · ' + v.length + (Array.isArray(v[0]) ? ' × ' + v[0].length : '') : '';
+    const cell = (v) => (v ? show(v.value) + ' <small>' + esc(v.type + shape(v.value)) + '</small>' : '—');
     el('.nm-state').innerHTML = `<p><strong>Linha ${step.line} · resolver</strong> · ${hint}</p>
+  ${steps.filter((s) => s.line === step.line).length > 1 ? '<div class="nm-actions">Passagens pela linha ' + steps.map((s, j) => (s.line === step.line ? '<button class="secondary-button" aria-pressed="' + (pos === j) + '" data-jump="' + j + '">Passo ' + (j + 1) + '</button>' : '')).join('') + '</div>' : ''}
   <table><thead><tr><th>Nome</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${Object.keys({
     ...step.before,
     ...step.after,
@@ -88,6 +91,16 @@ export function bindCode(root, u, values, saveDraft, record, draft) {
     )
     .join('')}</tbody></table>
   ${'output' in step ? '<p>Retorno observado · ' + show(step.output) + '</p>' : ''}`;
+    el('.nm-state')
+      .querySelectorAll('[data-jump]')
+      .forEach(
+        (b) =>
+          (b.onclick = () => {
+            pos = +b.dataset.jump;
+            display();
+            el('[data-jump="' + pos + '"]').focus({ preventScroll: true });
+          }),
+      );
   }
   el('[data-prev]').onclick = () => {
     pos--;
@@ -164,7 +177,9 @@ export function bindCode(root, u, values, saveDraft, record, draft) {
               : 'Para ' +
                 JSON.stringify(r.input) +
                 ' esperávamos ' +
-                fmt(r.expected) +
+                (r.expected === 'ValueError'
+                  ? 'raise ValueError() por dimensões diferentes'
+                  : fmt(r.expected)) +
                 ' e recebemos ' +
                 fmt(r.actual) +
                 '. ' +

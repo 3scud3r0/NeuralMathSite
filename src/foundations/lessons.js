@@ -16,7 +16,9 @@ const torch = [
   'PyTorch 2.8 · softmax e atenção escalonada',
   'https://github.com/pytorch/pytorch/blob/v2.8.0/torch/nn/functional.py#L2100',
 ];
+import { programming } from './programming.js';
 const units = {
+  ...programming,
   contar: {
     requires: [],
     reference: nat,

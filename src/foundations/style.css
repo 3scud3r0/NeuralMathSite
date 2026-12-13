@@ -525,3 +525,106 @@
   cursor: default;
   color: var(--muted);
 }
+.nm-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.nm-config input[type='range'] {
+  width: 100%;
+  accent-color: var(--accent);
+  display: block;
+  min-height: 34px;
+}
+.nm-config output {
+  float: right;
+}
+.nm-scroll {
+  overflow: auto;
+  max-height: 370px;
+}
+.nm-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.nm-scroll th,
+.nm-scroll td {
+  border-bottom: 1px solid var(--border);
+  padding: 9px 3px;
+}
+.nm-scroll th {
+  background: var(--subtle);
+  position: sticky;
+  top: 0;
+}
+.nm [data-experiment] {
+  scroll-margin-top: 90px;
+  margin: 24px 0;
+}
+.nm [data-plane] {
+  max-width: 470px;
+  margin: auto;
+  width: 100%;
+}
+.nm [data-detail] {
+  font-variant-numeric: tabular-nums;
+}
+.nm [data-detail] b {
+  color: #d6fff4;
+}
+.nm [data-experiment] .nm-lab button:disabled {
+  opacity: 0.55;
+}
+.nm [data-python] .python-code {
+  font: 14px/1.65 monospace;
+  color: #d3f6ed;
+  background: #121b2e;
+  white-space: pre;
+}
+.nm [data-jump][aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-faint);
+}
+.nm [data-choices] {
+  display: grid;
+  gap: 8px;
+}
+.nm [data-choices] button {
+  text-align: left;
+  justify-content: start;
+  white-space: normal;
+  min-height: 42px;
+  height: auto;
+}
+.nm [data-chain] p {
+  margin-bottom: 20px;
+}
+.nm-atoms {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.nm-atoms button {
+  min-width: 38px;
+  min-height: 46px;
+  background: var(--panel);
+  color: var(--text);
+  padding: 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.nm-atoms button[aria-pressed='true'] {
+  background: var(--accent-faint);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+.nm [data-symbols] .nm-tip {
+  margin-top: 10px;
+  font-size: 14px;
+}

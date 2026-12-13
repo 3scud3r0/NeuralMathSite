@@ -34,6 +34,7 @@ export function preparationMarkup() {
     <h1>Python para acompanhar a matemática</h1>
     <p>Aprenda a ler as listas, funções e medidas que aparecem nas implementações. Volte a esta página sempre que a notação atrapalhar a leitura.</p></div>
   <a class="foundation-jump" href="#/programa">Primeiro contato com código? Comece com bits e instruções →</a>
+  <a class="foundation-jump" href="#/nomes">De variáveis e laços ao primeiro classificador →</a>
   <div class="learning-card">
     <article>
       <h2>Da tabela à previsão</h2>
