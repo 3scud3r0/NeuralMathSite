@@ -1,3 +1,4 @@
+import { courses } from '../src/foundations/lessons.js';
 import assert from 'node:assert/strict';
 import { units } from '../src/transformer/course.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -230,6 +231,95 @@ try {
   assert.equal(await el('[name=seed]').inputValue(), '17');
   await visit('inicio', '.research-projects');
   assert.equal(await el('.research-projects a[href="#/transformer-2"]').count(), 1);
+  await visit('transformer-1', '.tx-step .katex-display');
+  await el('.tx-step .katex-display').first().press('Enter');
+  await el('.nm-selected').waitFor();
+  assert.match(await el('.nm-selected').textContent(), /Transformer/);
+  await el('.nm-plan a[href="#/mapa/somar"]').click();
+  await el('.nm-selected').filter({ hasText: 'Adição' }).waitFor();
+  await el('.nm-find').fill('softmax');
+  await el('.nm-list [href="#/mapa/softmax"]').click();
+  await el('.nm-selected').filter({ hasText: 'Softmax' }).waitFor();
+  await el('.nm-selected a').click();
+  await el('.nm-result').waitFor();
+  const ratio = await el('.nm-result').textContent();
+  await el('[data-nm-input]').last().press('End');
+  assert.equal(await el('.nm-result').textContent(), ratio);
+  assert.match(await el('.nm-caption').textContent(), /fora da faixa/);
+  const oldProgress = await page.evaluate(() => localStorage.getItem('neuralmath:v1'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const unit of courses) {
+    await visit(unit.id, '.nm-lab');
+    for (const section of [0, 1, 2, 3]) {
+      await el('[data-section="' + section + '"]').click();
+      assert.ok(await el('[data-part="' + section + '"]').isVisible());
+      assert.equal(await page.evaluate(() => document.body.scrollWidth), 390, unit.id);
+    }
+  }
+  await visit('contar', '.nm-lab');
+  assert.equal(await el('.nm-result').textContent(), '4');
+  await el('[data-pin-lab]').click();
+  await el('[data-nm-input]').press('Home');
+  assert.equal(await el('.nm-result').textContent(), '0');
+  assert.match(await el('.nm-compare').textContent(), /Antes/);
+  await el('[data-reset-lab]').click();
+  await el('[data-section="2"]').click();
+  await el('[data-run-python]').click();
+  await el('[data-cancel]').click();
+  assert.match(await el('.nm-python-status').textContent(), /cancelada/);
+  await el('[data-example]').click();
+  await el('.nm-trace').waitFor({ timeout: 35000 });
+  assert.match(await el('.nm-python-status').textContent(), /6 de 6/);
+  assert.equal(await el('.progress-card progress').getAttribute('value'), '0');
+  await el('.nm-trace [data-next]').click();
+  assert.match(await el('.nm-state').textContent(), /Retorno observado · 4/);
+  await el('[data-restart]').click();
+  await el('.nm-source').fill('def resolver(luzes):\n    return len(luzes)');
+  await el('[data-run-python]').click();
+  await el('.nm-trace').waitFor({ timeout: 35000 });
+  await el('[data-section="3"]').click();
+  await el('.nm-exercise input').fill('8');
+  await el('.nm-exercise .primary-button').click();
+  assert.equal(await el('.nm-exercise input').getAttribute('aria-invalid'), 'true');
+  await el('.nm-exercise input').fill('3');
+  await el('.nm-exercise .primary-button').click();
+  await el('.nm-transfer input').fill('1');
+  await el('.nm-transfer .primary-button').click();
+  assert.equal(await el('.progress-card progress').getAttribute('value'), '1');
+  await el('.nm-refutation input').fill('3');
+  await el('.nm-refutation button').click();
+  assert.match(await el('.nm-refutation [role=status]').textContent(), /se confirma/);
+  await el('.nm-refutation input').fill('0');
+  await el('.nm-refutation button').click();
+  assert.match(await el('.nm-refutation [role=status]').textContent(), /falhou/);
+  await el('.nm-personal summary').click();
+  await el('.nm-personal textarea').fill('Cada ficha representa uma observação.');
+  await el('[data-star]').click();
+  await visit('caderno', '[data-export]');
+  const backup = page.waitForEvent('download');
+  await el('[data-export]').click();
+  const file = await (await backup).path();
+  const copy = JSON.parse(readFileSync(file, 'utf8'));
+  assert.equal(copy.bookmarks[0], 'contar');
+  assert.equal(copy.notes.contar, 'Cada ficha representa uma observação.');
+  await el('[data-import]').setInputFiles({
+    name: 'bad.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{}'),
+  });
+  await el('[data-import-info]').filter({ hasText: 'incompatível' }).waitFor();
+  assert.ok(await el('[data-apply]').isHidden());
+  await el('[data-import]').setInputFiles({
+    name: 'good.json',
+    mimeType: 'application/json',
+    buffer: readFileSync(file),
+  });
+  await el('[data-apply]').click();
+  await el('[data-backup]').waitFor();
+  await page.reload();
+  await el('.nm-plan summary').first().waitFor();
+  assert.match(await el('.nm-plan summary').first().textContent(), /3\/3/);
+  assert.equal(await page.evaluate(() => localStorage.getItem('neuralmath:v1')), oldProgress);
   await visit('oficina-1', '.workshop');
   await el('[data-run]').click();
   await el('.workshop-results svg').waitFor({ timeout: 45000 });

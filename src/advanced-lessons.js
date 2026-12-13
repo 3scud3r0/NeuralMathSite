@@ -302,7 +302,7 @@ export const advancedLessons = {
       part('Leia uma afirmação até encontrar sua medida', math`
         <p>Leia primeiro resumo e figuras para localizar a afirmação. Em métodos, anote conjunto de dados, divisão, métricas, comparação de referência e orçamento. Em resultados, registre as condições em que a afirmação vale. Tente reproduzir uma condição antes de propor mudança.</p>
         <p>O controle tem erro 5 e o modelo com uma intervenção tem erro 3. A diferença orientada é 3 − 5 = −2. Se uma segunda semente produz 4 e 5, a diferença é 5 − 4 = +1. A média das duas diferenças é (−2 + 1)/2 = −0,5. Essas duas observações dão evidência limitada.</p>
-        $$\Delta_s=m_{s,\rm intervenção}-m_{s,\rm controle},\qquad \overline\Delta=\frac1S\sum_{s=1}^S\Delta_s$$
+        $$\Delta_s=m_{s,\text{intervenção}}-m_{s,\rm controle},\qquad \overline\Delta=\frac1S\sum_{s=1}^S\Delta_s$$
         <p>\(s\) indica a semente, \(m\) a métrica e \(S\) o número de pares. Se a métrica for perda, um \(\Delta_s<0\) favorece a intervenção. Informe a dispersão empírica entre pares e as sementes. Para inferência sobre uma população, defina a unidade amostral e justifique o procedimento de incerteza.</p>`),
       part('Formule hipótese e fixe a comparação', math`
         <p>Uma hipótese falsificável: “Sob o grau 9 e ruído 0,5, L2 reduz a perda de referência média sobre as sementes predefinidas.” Fixe a métrica, as sementes, a capacidade, o orçamento e o protocolo de avaliação antes de rodar. Altere só a penalidade. Um resultado oposto testa a hipótese mesmo quando não é o resultado esperado.</p>

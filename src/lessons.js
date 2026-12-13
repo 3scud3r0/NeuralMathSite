@@ -69,7 +69,7 @@ export const lessons = {
         $$R_\theta=\begin{bmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{bmatrix},\quad S=\begin{bmatrix}s_x&0\\0&s_y\end{bmatrix},\quad H=\begin{bmatrix}1&k\\0&1\end{bmatrix}$$
         <p>\(R_\theta\) gira pelo ângulo \(\theta\). \(S\) escala os eixos pelos fatores \(s_x\) e \(s_y\). \(H\) faz ${term('Cisalhamento')} horizontal pelo fator \(k\). Se \(p\) for um vetor-coluna de entrada e \(A\) uma dessas matrizes, \(Ap\) é o ponto transformado.</p>` },
     ],
-    code: { text: 'Com exemplos nas linhas de X e pesos nas linhas de W (uma linha por neurônio), uma camada densa calcula XWᵀ. Cada célula da saída é o produto interno de um exemplo com os pesos de um neurônio, mais seu viés.' },
+    code: { text: 'Com exemplos nas linhas de X e pesos nas linhas de W (uma linha por neurônio), X de tamanho n × d vezes Wᵀ de tamanho d × m produz n × m produtos internos. Na camada densa com viés, some a cada linha o mesmo vetor b de m componentes. Assim, a célula (i, j) é o produto interno do exemplo i com os pesos do neurônio j, mais bⱼ.' },
     gate: {
       prompt: 'Gire (2, 1) em 90° no sentido anti-horário. Depois, aplique um cisalhamento horizontal de fator 2 ao ponto girado.',
       fields: [
