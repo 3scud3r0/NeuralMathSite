@@ -134,3 +134,11 @@ Resultados de referência com taxa 0,012, treino completo de 240 passos e remoç
 | 23 | 290 | 242 | 181 | 133 |
 
 A semente 42 foi escolhida por mostrar um caso de sucesso. As outras duas mostram a sensibilidade à inicialização e à ordem dos lotes. Três treinos não bastam para estimar o efeito em uma população de modelos. Na semente 42, o treino de 288 perguntas na primeira posição acerta 288 de 864. Com os mesmos 288 contextos e posições balanceadas, acerta 783. Investigue se a ordem fixa de escolha das perguntas introduz outro atalho.
+
+## Primeiros passos e mapa do conhecimento
+
+Para começar sem experiência prévia, abra `#/contar`. Onze aulas ligam a contagem à leitura ponderada de duas pistas. Cada uma contém um laboratório manipulável, deduções, implementação Python com inspeção dos estados, problemas de transferência e um desafio de contraexemplo. O botão de exemplo executa o gabarito sem atribuir crédito. O inspetor repassa os eventos de linha reais de uma função em um subconjunto de Python.
+
+Use `#/mapa/transformer-1` para voltar da atenção aos fundamentos. O mapa conecta 135 unidades e permite pesquisar conceitos e notação TeX. Em `#/caderno` é possível revisar tentativas, exportar e restaurar o caderno das novas aulas. O progresso dos percursos anteriores permanece separado.
+
+Veja o [estado e os limites da entrega](docs/IMPLEMENTATION_STATUS.md), a [matriz curricular](docs/CURRICULUM.md) e o [relatório de testes](docs/TEST_REPORT.md). Para atualizar a matriz, execute `node scripts/curriculum.mjs`. Para verificar os quatro cadernos em um ambiente CPU com PyTorch, use `python3 scripts/check-notebooks.py`. A verificação do caderno de prática utiliza os seis gabaritos existentes.
