@@ -5,12 +5,12 @@ O estado descreve esta entrega. Módulos anteriores oferecem material aproveitá
 | Fase | Estado | Próxima evidência exigida |
 | --- | --- | --- |
 | 1 · Auditoria e grafo | Implementação inicial testada | Revisar arestas por especialista e descer de unidade para conceitos e símbolos. Completar inventário de fórmulas dinâmicas. |
-| 2 · Alfabetização | Percurso da contagem à combinação de pistas testado | Completar M0 com decimais, estimativa e erro. Inserir variáveis, expressões, equações, domínio de funções e programação por condição e laços antes das listas aninhadas. |
-| 3 · Fórmulas e provas | Parcial | Passar de vínculos por unidade para símbolos tipados e subexpressões. Acrescentar reconstrução, hipóteses ausentes e revisão por rubrica. Estender o inspetor a funções aninhadas e tensores. |
-| 4 · Avaliação | Parcial | Diagnóstico, variantes não vistas, interleaving, separação de ajuda por tentativa e cobertura das competências A–K. |
+| 2 · Alfabetização | Percursos até perceptron e combinação de pistas | Aprofundar M0 com estimativa, aproximação e erro. Formalizar sistemas de números, equações e domínio antes da passagem à álgebra. |
+| 3 · Fórmulas e provas | Parcial | Estender a decomposição inicial de oito expressões e as quatro provas guiadas. Incluir hipóteses ausentes e revisão por rubrica. Estender o inspetor a funções aninhadas e tensores. |
+| 4 · Avaliação | Parcial | Ampliar a sondagem inicial com problemas inéditos, prática intercalada, separação de ajuda por tentativa e cobertura das competências A–K. |
 | 5 · Fundamentos universitários | Atos e guias anteriores | M1–M8 em sequência verificável. Álgebra, lógica, geometria, álgebra linear, análise, estatística, informação e otimização, com provas e pré-requisitos auditados. |
 | 6 · Python científico e Engine | Planejada | Escalar com JVP e VJP verificados, gradientes por diferenças centrais, depois broadcasting, tensores, módulos, treino e serialização. |
-| 7 · ML clássico | Recortes dos livros e dígitos | Construir os estimadores por etapas, conferir viés, validação e calibração contra referências. |
+| 7 · ML clássico | Perceptron, recortes dos livros e dígitos | Construir os estimadores por etapas, conferir viés, validação e calibração contra referências. |
 | 8 · Redes | Laboratórios anteriores | Reconstruir CNN, RNN e atenção em implementações independentes com propriedades de forma e gradiente. |
 | 9 · Linguagem e geração | Transformer de bolso anterior | Tokenização, modelo de texto com MLP e cabeças múltiplas, perplexidade, geração e equivalência do KV cache. Separar VAE, GAN e difusão. |
 | 10 · Reforço e alternativas | Bellman e políticas pequenas | Agente com ambiente, trajetórias, estimação de retorno, ablações e generalização. Conectar busca simbólica e grafos. |
@@ -24,4 +24,6 @@ O estado descreve esta entrega. Módulos anteriores oferecem material aproveitá
 
 ## Próxima execução
 
-Partir da revisão integrada, rodar os testes e abrir `#/contar`, `#/programa`, `#/mapa/transformer-1`. A próxima lacuna concreta é a distância entre os dois bits e `#/preparacao`, que já exige listas, laços e produtos. Acrescentar um caminho do laço que soma fichas ao produto interno de duas listas de mesmo comprimento. Incluir laço vazio, dimensões incompatíveis, nomes de variáveis, rastreamento de mais de uma iteração, contraexemplo para comprimentos desiguais e exercício de transferência. Preservar versão e chaves antigas, atualizar a matriz, os testes de quantidade e a documentação.
+Partir do commit integrado. Reexecutar as verificações de TEST_REPORT.md. Abrir `#/decimos`, `#/nomes`, `#/linhas` e `#/primeiro-modelo`. O aluno já pode programar uma época, mas ainda precisa de uma ponte entre representação finita e solução de equações. Construir uma sequência com arredondamento e erro absoluto, notação científica e ordem de grandeza, equações de uma variável, representação na reta e solução de um sistema 2 × 2. Para cada transformação, testar uma igualdade válida, uma equação sem solução e uma com infinitas soluções. Comparar o resultado aproximado com o resíduo da equação original. Evitar divisão por zero e ensinar o caso quase singular antes de usar um solver de biblioteca.
+
+Conectar o percurso ao cálculo de pesos de uma regressão e ao classificador. Manter a possibilidade de explorar um ramo sem terminar os demais. Expandir a inspeção do projeto do treino curto para chamadas aninhadas antes de apresentar o autograd escalar. Atualizar as versões de evidência ao mudar critérios de avaliação e manter legíveis os arquivos v1 já exportados.

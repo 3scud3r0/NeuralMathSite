@@ -28,3 +28,9 @@ O script usa Vite SSR para ler os catálogos, depois Chromium a 390 × 850 com p
 | Publicação | `.github/workflows/pages.yml` valida PR com Node 24 e só publica em main. `prepare-python.mjs` leva runtime para o build. O bundle inicial de entrada media 473,55 kB sem compressão. | Manter caminhos relativos e testar sob subdiretório sem rede externa. |
 
 Consulte o [relatório de testes](TEST_REPORT.md) e a [matriz](CURRICULUM.md) para distinguir código exercitado, conhecimento avaliado e lacunas.
+
+## Segundo incremento · 9897b0b → 135019b
+
+A árvore do PR 7 integrado era idêntica à versão testada no primeiro incremento. A verificação inicial repetiu instalação, suíte padrão, compilação e roteiro de navegador. A lacuna documentada entre a atribuição e a preparação em Python motivou as oito novas unidades e o primeiro projeto supervisionado. O mapa passa de 135 para 143 unidades. O total de rotas cresce por duas rotas auxiliares e oito pares de aula e mapa. O inventário do primeiro commit é histórico e permanece inalterado.
+
+Na revisão de `python/grade.py`, uma expressão booleana podia ser aceita como resultado numérico se o conjunto de testes contivesse apenas zero e um. A resposta final agora distingue esses tipos e os testes preservam o uso de uma comparação multiplicada por um escalar em uma derivada de ReLU. Um conjunto vazio de casos não concede crédito. A indicação de índice inexistente é específica. O texto do índice de saída da convolução em `src/deeper-math.js` passou a usar modo de texto do KaTeX.
