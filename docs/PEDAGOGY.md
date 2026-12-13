@@ -23,3 +23,11 @@ Pontuar separadamente cálculo, explicação, domínio de hipóteses, derivaçã
 Desfecho primário proposto é a transferência sem auxílio aos sete dias. Relatar diferenças com intervalos de confiança, perdas de acompanhamento e resultados por estrato. Tratar análises posteriores como exploratórias. Não converter taxa de conclusão em desfecho de aprendizagem.
 
 No aplicativo, uma atividade completa requer cálculo, transferência e Python. Estudar a solução no modo guiado não confere aprovação. O caderno mostra ajuda e erros. Após transferência correta, uma revisão é sugerida em um dia. Acertos em nova tentativa depois do prazo, sem ajuda registrada no intervalo, avançam para 3, 7, 14 e 30 dias. Erros nas atividades principais reiniciam o intervalo. Esses prazos são escolhas de produto. Uma repetição pode testar memória de resposta, especialmente nas perguntas com poucos resultados possíveis.
+
+## Evidência no primeiro classificador
+
+O diagnóstico solicita 13 respostas numéricas ou pulos explícitos. Para cada lacuna, recomenda primeiro seus pré-requisitos sem acerto nesta sondagem ou atividade concluída anteriormente. Um erro atual pode recolocar uma base na proposta de revisão. Os resultados da sessão não substituem os três critérios de conclusão nem alteram o calendário de retenção. Os itens vêm das famílias já publicadas, de modo que o diagnóstico serve para orientar a entrada e pode refletir memória de tentativas anteriores.
+
+Em quatro aulas, a atividade de prova pede a próxima justificativa de uma estratégia definida. Há um argumento falso, explicações para escolhas prematuras e uma tarefa livre de reconstrução. A pontuação considera a sequência guiada. Avaliar a prova escrita separadamente por hipótese explícita, conclusão definida, validade de cada inferência e cobertura de casos extremos. Exigir que a pessoa explique o que muda com um viés fixo ou uma entrada nula. Não inferir independência do simples aceite dos testes locais.
+
+Para testar transferência em um estudo posterior, reservar uma tabela com colunas em outra ordem, solicitar uma previsão manual, uma implementação e a explicação de um erro de dimensão. Aplicar outra versão depois de uma semana e comparar com o nível inicial. O projeto e as novas aulas ainda não foram avaliados com participantes.

@@ -73,7 +73,7 @@ export const deeperMath = {
     'Encontre o algoritmo e justifique onde fica ε. Compare o primeiro passo com e sem correção de viés para um único gradiente não nulo.'),
   cnns: chapter('Preveja a forma e o custo do mapa', tex`
     <p>Em uma dimensão de tamanho 5, uma janela de 3 com passo 2 começa em 0 e 2. A próxima começaria em 4 e sairia da imagem. Temos duas posições. Acrescente uma borda de um pixel em cada lado: o tamanho vira 7, e agora cabem inícios 0, 2 e 4.</p>
-    $$N_{\rm saída}=1+\left\lfloor\frac{N+2P-K}{S}\right\rfloor,\quad
+    $$N_{\text{saída}}=1+\left\lfloor\frac{N+2P-K}{S}\right\rfloor,\quad
        \#\text{pesos}=C_{\rm out}(C_{\rm in}K_hK_w+1)$$
     <p>N é a dimensão, P é o preenchimento em cada lado, K o tamanho efetivo da janela e S o passo positivo. O início é \(jS\); caber implica \(jS+K\le N+2P\). O maior índice é o piso da divisão, e contar desde zero soma 1 quando há janela válida. Na segunda equação, cada canal de saída tem um tensor de pesos por canal de entrada e um viés. A contagem de parâmetros independe da quantidade de janelas. Com passo 2, uma translação de 1 pixel pode mudar quais janelas são avaliadas.</p>`,
     'A Guide to Convolution Arithmetic for Deep Learning', 'https://arxiv.org/abs/1603.07285',

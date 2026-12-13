@@ -137,8 +137,16 @@ A semente 42 foi escolhida por mostrar um caso de sucesso. As outras duas mostra
 
 ## Primeiros passos e mapa do conhecimento
 
-Para começar sem experiência prévia, abra `#/contar`. Onze aulas ligam a contagem à leitura ponderada de duas pistas. Cada uma contém um laboratório manipulável, deduções, implementação Python com inspeção dos estados, problemas de transferência e um desafio de contraexemplo. O botão de exemplo executa o gabarito sem atribuir crédito. O inspetor repassa os eventos de linha reais de uma função em um subconjunto de Python.
+Para começar sem experiência prévia, abra `#/contar`. As 19 aulas de Primeiros passos ligam contagem, programação, treino de um perceptron e leitura ponderada de duas pistas. Cada uma contém um laboratório manipulável, deduções, implementação Python com inspeção dos estados, problemas de transferência e um desafio de contraexemplo. O botão de exemplo executa o gabarito sem atribuir crédito. O inspetor repassa os eventos de linha reais de uma função em um subconjunto de Python.
 
-Use `#/mapa/transformer-1` para voltar da atenção aos fundamentos. O mapa conecta 135 unidades e permite pesquisar conceitos e notação TeX. Em `#/caderno` é possível revisar tentativas, exportar e restaurar o caderno das novas aulas. O progresso dos percursos anteriores permanece separado.
+Use `#/mapa/transformer-1` para voltar da atenção aos fundamentos. O mapa conecta 143 unidades e permite pesquisar conceitos e notação TeX. Em `#/caderno` é possível revisar tentativas, exportar e restaurar o caderno das novas aulas. O progresso dos percursos anteriores permanece separado.
 
 Veja o [estado e os limites da entrega](docs/IMPLEMENTATION_STATUS.md), a [matriz curricular](docs/CURRICULUM.md) e o [relatório de testes](docs/TEST_REPORT.md). Para atualizar a matriz, execute `node scripts/curriculum.mjs`. Para verificar os quatro cadernos em um ambiente CPU com PyTorch, use `python3 scripts/check-notebooks.py`. A verificação do caderno de prática utiliza os seis gabaritos existentes.
+
+## Da primeira instrução ao primeiro classificador
+
+- Abra `#/diagnostico` para uma sondagem opcional com 13 questões. O resultado sugere quais bases retomar. Você pode sair antes do fim.
+- Siga `#/nomes`, `#/decisao`, `#/indices`, `#/acumular`, `#/pares`, `#/linhas` e `#/correcao` para construir o treino em Python. As aulas usam medições pequenas. É possível conferir as contas à mão e experimentar casos de fronteira.
+- Em `#/primeiro-modelo`, escreva uma hipótese sobre o viés, reproduza o treino, compare cinco ordens e examine as previsões. Na seção de desafio, implemente uma época curta com a função `resolver`. O gabarito passa pelo mesmo inspetor das aulas.
+- Para comparar com CPython, baixe o arquivo do próprio experimento ou execute `python3 python/first_classifier.py` com Python 3.10 ou superior. Os valores padrão utilizam uma reta deslocada, quatro épocas e dados sintéticos sem inversões.
+- O diário de ensaios permanece no navegador e a exportação de um ensaio inclui seus dados, hipótese, resultados e interpretações registradas. Os rascunhos do desafio de programação entram no arquivo do caderno. Não há envio de dados para serviços externos.

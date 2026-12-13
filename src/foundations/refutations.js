@@ -1,5 +1,7 @@
+import { challenges } from './challenges.js';
 // Cada pergunta exige uma testemunha dentro do domínio, sem correção por palavras-chave.
 const examples = {
+  ...challenges,
   contar: [
     'Toda lista de fichas contém pelo menos uma ficha.',
     ['Quantidade de fichas'],
@@ -95,6 +97,7 @@ export function refutation(id) {
   const valid = (values) =>
     values.length === labels.length &&
     values.every((n) => Number.isInteger(n) && n >= 0 && n <= (id === 'programa' ? 1 : 9)) &&
+    (id !== 'correcao' || values[1] > 0) &&
     (id !== 'dividir' || values[1] > 0) &&
     (id !== 'fracao' || (values[0] > 0 && values[1] <= values[0])) &&
     (id !== 'potencia' || values[0] > 0);
@@ -104,6 +107,7 @@ export function refutation(id) {
     return { valid: true, refuted: !holds(left, right), left, right };
   }
   const domain = {
+    correcao: 'Use uma magnitude de viés positiva.',
     dividir: 'A capacidade é positiva.',
     fracao: 'Use pelo menos uma foto e no máximo um acerto por foto.',
     potencia: 'A base é positiva.',

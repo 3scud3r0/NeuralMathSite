@@ -60,14 +60,21 @@ def check(item):
             return {'correct': False, 'why': 'Use no máximo 180 caracteres.'}
         tree = ast.parse(answer, mode='eval').body
         reference = ast.parse(item['reference'], mode='eval').body
+        if not item.get('cases'):
+            return {'correct': False, 'why': 'Nenhum caso de avaliação disponível.'}
         for case in item['cases']:
             expected = scalar(calculate(reference, case))
             failure = {'correct': False, 'case': case, 'expected': expected}
             try:
                 actual = scalar(calculate(tree, case))
+                # As comparações continuam válidas como máscaras dentro de produtos.
+                if type(actual) is bool and type(expected) is not bool:
+                    return {**failure, 'why': 'A comparação retorna um valor lógico. Falta calcular a quantidade numérica.'}
+            except IndexError:
+                return {**failure, 'why': 'Posição inexistente. Confira o comprimento da lista e o índice inicial zero.'}
             except ZeroDivisionError:
                 return {**failure, 'why': 'O denominador ficou igual a zero.'}
-            except (TypeError, ValueError, ArithmeticError, IndexError, RecursionError):
+            except (TypeError, ValueError, ArithmeticError, RecursionError):
                 return {**failure, 'why': 'Revise as variáveis, operações permitidas e o domínio das funções.'}
             if not math.isclose(actual, expected, abs_tol=1e-9, rel_tol=1e-8):
                 return {**failure, 'actual': actual}

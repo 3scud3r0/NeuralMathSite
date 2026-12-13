@@ -39,3 +39,10 @@ class ResearchTests(unittest.TestCase):
         self.assertFalse(check({**item, 'answer': 'a + b'})['correct'])
         self.assertFalse(check({**item, 'answer': '6'})['correct'])
         self.assertFalse(check({**item, 'answer': 'globals()'})['correct'])
+
+    def test_grade_distinguishes_masks_from_scalar_answers(self):
+        field = dict(reference='x[0]', cases=[{'x': [0]}, {'x': [1]}])
+        self.assertIn('lógico', check(dict(field, answer='x[0]>0'))['why'])
+        self.assertIn('Posição', check(dict(field, answer='x[1]'))['why'])
+        self.assertTrue(check(dict(field, answer='1*(x[0]>0)'))['correct'])
+        self.assertFalse(check(dict(field, answer='x[0]', cases=[]))['correct'])

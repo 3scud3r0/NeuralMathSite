@@ -191,6 +191,7 @@ function sidebar(id, studyAct) {
       <nav aria-label="Trilha de estudos">
         <div class="quick-links">${[
           ['inicio', 'grid', 'Visão geral'],
+          ['diagnostico', 'tasks', 'Por onde começar?'],
           ['mapa', 'chart', 'Mapa do conhecimento'],
           ['caderno', 'tasks', 'Caderno de estudos'],
           ['jornada', 'book', 'Jornada guiada'],

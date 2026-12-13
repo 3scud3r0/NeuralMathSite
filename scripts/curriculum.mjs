@@ -11,6 +11,8 @@ try {
   const rows = [...graph.values()];
   const cell = (s) => String(s).replaceAll('|', '\\|').replace(/\s+/g, ' ').trim();
   const project = (n) => {
+    if (['nomes', 'decisao', 'indices', 'acumular', 'pares', 'linhas', 'correcao'].includes(n.id))
+      return 'Primeiro classificador';
     if (n.group === 'Primeiros passos')
       return n.id === 'programa' ? 'Codificação binária' : 'Leitura de duas pistas';
     if (n.group === 'Transformer' || n.group === 'Dígitos' || n.group === 'Estufa') return n.group;

@@ -29,3 +29,15 @@ class TraceTest(unittest.TestCase):
                               ('return a > 0', 'número real'), ('return exp(1000)', 'OverflowError'),
                               ('for i in range(500):\n        a = a + 1\n    return a', '120')]:
             self.assertIn(message, self.execute(body)['error'])
+
+    def test_dimension_rejection_is_explicit(self):
+        def check(body):
+            return run(dict(source='def resolver(x, w):\n    ' + body, args=['x', 'w'],
+                            sample=[[2], [3]], cases=[[[[2], [3]], 6], [[[2], []], 'ValueError']]))
+        self.assertEqual(check('if len(x) != len(w):\n        raise ValueError()\n    return x[0]*w[0]')['passed'], 2)
+        self.assertEqual(check('return 6')['passed'], 1)
+        self.assertIn('IndexError', check('return x[0]*w[0]')['error'])
+        self.assertIn('ValueError', check('raise ValueError()')['error'])
+        for code in ['raise Exception()', 'raise ValueError(2)', 'return ValueError()', 'raise']:
+            with self.assertRaises(ValueError):
+                check(code)

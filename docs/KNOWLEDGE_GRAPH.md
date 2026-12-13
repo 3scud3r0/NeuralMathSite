@@ -16,3 +16,9 @@ A escala vai de 0 para contagem e aritmética até 4 para projetos e oficinas. E
 2. Escreva a unidade em lessons.js. Inclua exemplos com solução e casos de fronteira independentes. Adicione cena e refutação com testemunha válida.
 3. Declare as bases e recomendações. Modifique as relações de unidades existentes somente se a nova habilidade for utilizada nelas. Preserve os IDs, incremente a versão com migração de dados se o contrato mudar.
 4. Execute `node scripts/curriculum.mjs`, confira a matriz e atualize as contagens esperadas nos testes. A validação cobre inconsistências estruturais. A exigência pedagógica de cada aresta precisa de revisão humana.
+
+## Ramo de programação
+
+O percurso de atribuições se ramifica para decisão e indexação. A soma em laço usa indexação. O produto combina acumulação, multiplicação e teste de dimensões. A previsão por linha requer o produto e números decimais. A primeira atualização combina previsão e decisão. Os atos sobre vetores, matrizes e camadas agora sugerem as atividades correspondentes. Essas sugestões preservam o caminho matemático independente.
+
+As rotas `#/diagnostico` e `#/primeiro-modelo` são ferramentas de prática. As evidências de código do projeto ficam associadas à habilidade de atualização em `correcao`. Os oito leitores de símbolos destacam uma expressão por unidade. A decomposição seletiva oferece links aos nós do mapa. Uma ocorrência de um símbolo em outra expressão pode ter significado diferente.
