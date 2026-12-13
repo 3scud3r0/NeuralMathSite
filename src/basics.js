@@ -94,7 +94,7 @@ export const basics = [
     example:
       'Na rodada zero temos 1. Depois surgem 2, 2 × 2 = 4 e 2 × 2 × 2 = 8. Escrevemos 2³ = 8. A pergunta inversa é “qual expoente de 2 resulta em 8?”. A resposta é o logaritmo de 8 na base 2, igual a 3.',
     formula: String.raw`2^t=n\quad\Longleftrightarrow\quad \log_2 n=t`,
-    key: 't conta rodadas, 2 é a base e n é o resultado positivo. A seta dupla diz que as duas afirmações são equivalentes. Nas perdas, o logaritmo transforma produtos em somas porque multiplicar potências de uma base soma seus expoentes.',
+    key: 't conta rodadas, 2 é a base e n é o resultado positivo. A seta dupla diz que as duas afirmações são equivalentes. Para voltar uma rodada, divida por dois. De 1 passamos para 1/2, depois 1/4. Assim, 2⁻¹ = 1/2 e 2⁻² = 1/4. Em geral, 2ⁿ × 2⁻ⁿ = 2⁰ = 1 e dividir por 2ⁿ dá 2⁻ⁿ = 1/2ⁿ. Nas perdas, o logaritmo transforma produtos em somas porque multiplicar potências de uma base soma seus expoentes.',
     source: 'import math\nfor t in range(7):\n    n = 2 ** t\n    print(t, n, math.log2(n))',
     gate: [
       'Uma classificação correta recebeu chance 1/16. Quantos bits custa essa previsão, usando o negativo do logaritmo de base 2?',
@@ -170,7 +170,7 @@ export function bindBasics(root, index, done, save, parse) {
     if (!index) inputs[1].max = inputs[0].value;
     inputs.forEach((input) => (input.previousElementSibling.value = input.value));
     const [svg, result] = b.draw(...inputs.map((el) => el.valueAsNumber));
-    root.querySelector('.plot').innerHTML = `<svg viewBox="0 0 360 220" aria-label="${result}">${svg}</svg>`;
+    root.querySelector('.plot').innerHTML = `<svg viewBox="0 0 360 220" role="img" aria-label="${result}">${svg}</svg>`;
     root.querySelector('.base-read').textContent = result;
   }
   inputs.forEach((input) => (input.oninput = draw));

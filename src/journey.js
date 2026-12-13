@@ -48,6 +48,7 @@ export function journeyMarkup(id, state, icon) {
       <section class="learning-card journey-start"><progress value="${total}" max="${path.length}" aria-label="Jornada concluída"></progress>
         <p>A construção guiada abre após os 24 portões de matemática. Cada etapa prática depende das anteriores. Você pode rever a teoria e usar os laboratórios livres a qualquer momento.</p>
         <div class="flex-buttons"><a class="primary-button" href="#/${next?.[0] ?? 'projeto'}">${next ? next[1] : 'Projeto final'} ${icon('arrow', 16)}</a>
+        <a href="#/contar" class="secondary-button">Antes das frações · comece do zero</a>
         <a href="#/preparacao" class="secondary-button">Primeiros passos em Python</a></div>
       </section>
       <div class="journey-list">${chapters

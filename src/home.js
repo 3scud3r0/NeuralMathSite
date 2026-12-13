@@ -51,13 +51,13 @@ function artwork(id) {
   return `<svg class="act-art" aria-hidden="true" viewBox="0 0 114 80" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">${drawings[id - 1]}</svg>`;
 }
 export function home(icon, completed, steps, count, progress) {
-  const start = 'jornada';
+  const start = steps ? 'jornada' : 'contar';
   return `<div class="home-hero">
     <div class="home-hero-content">
       <span class="home-kicker"><i></i> CURSO INTERATIVO</span>
       <h1>Da matemática<br>à <em>inteligência <br>artificial.</em></h1>
       <p>Explore a matemática em 3D, construa redes em Python e PyTorch e descubra como os dados mudam o que elas aprendem.</p>
-      <div class="home-actions"><a class="primary-button" href="#/${start}">${steps ? 'Continuar jornada' : 'Iniciar jornada'} ${icon('arrow', 18)}</a>
+      <div class="home-actions"><a class="primary-button" href="#/${start}">${steps ? 'Continuar jornada' : 'Começar do zero'} ${icon('arrow', 18)}</a>
         <a class="home-secondary" href="#/espaco">${icon('cube', 17)} Explorar 3D</a></div>
     </div>
     ${viewport(icon, true)}

@@ -1,7 +1,7 @@
 import { createServer, preview } from 'vite';
 import { chromium } from 'playwright-core';
 import { execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 const ref = git('rev-parse', 'HEAD');
@@ -61,7 +61,12 @@ const rows = [
     (id) => [id, id],
   ),
 ];
-let records = Object.fromEntries(rows.map(([id, title]) => [id, { title }]));
+if (existsSync('src/foundations/catalog.js')) {
+  const { graph } = await mod('foundations/catalog');
+  const { learningLinks } = await mod('foundations/index');
+  rows.push(...learningLinks, ...[...graph.values()].map((n) => ['mapa/' + n.id, 'Mapa · ' + n.title]));
+}
+const records = Object.fromEntries(rows.map(([id, title]) => [id, { title }]));
 for (const [id, lesson] of Object.entries(lessons))
   Object.assign(records[id], {
     lab: labs[id].map((m) => m.title),
@@ -120,6 +125,8 @@ try {
           location.hash = '/' + key;
         });
       const main = document.querySelector('main');
+      for (let i = 0; i < 100 && !main.querySelector('h1'); i++)
+        await new Promise((resolve) => setTimeout(resolve, 20));
       return {
         heading: main.querySelector('h1')?.textContent,
         formulas: [...main.querySelectorAll('annotation')].map((el) => el.textContent),
@@ -147,7 +154,7 @@ console.log(
   Object.values(records).flatMap((r) => r.formulas).length,
 );
 for (const [k, v] of Object.entries(records))
-  if (v.mathErrors || v.overflow || v.links.some((i) => !records[i]))
+  if (!v.heading || v.mathErrors || v.overflow || v.links.some((i) => !records[i]))
     console.log(
       k,
       v.mathErrors,

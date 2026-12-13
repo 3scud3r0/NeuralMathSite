@@ -1,3 +1,4 @@
+import {learningTitle,learningLinks} from './foundations/index.js';
 import { terminology } from './transformer/vocabulary.js';
 import { libraryProgress, libraryTitle, libraryLinks, libraryMarkup, bindLibrary } from './library/view.js';
 import { count, practiceMarkup, bindPractice, isPractice, practiceFor } from './practice.js';
@@ -87,7 +88,7 @@ const sceneIndex = (id) => (id === 'espaco' ? 0 : scenes.findIndex((_, i) => id 
 const basicIndex = (id) => basics.findIndex((_, i) => id === 'base-' + i);
 const routeId = () => {
   const id = location.hash.slice(2);
-  return libraryTitle(id) ||
+  return learningTitle(id) || libraryTitle(id) ||
     journeyTitle(id) ||
     basicIndex(id) >= 0 ||
     isPractice(id) ||
@@ -190,6 +191,8 @@ function sidebar(id, studyAct) {
       <nav aria-label="Trilha de estudos">
         <div class="quick-links">${[
           ['inicio', 'grid', 'Visão geral'],
+          ['mapa', 'chart', 'Mapa do conhecimento'],
+          ['caderno', 'tasks', 'Caderno de estudos'],
           ['jornada', 'book', 'Jornada guiada'],
           ['biblioteca', 'library', 'Biblioteca'],
           ['digitos-1', 'flask', 'Projeto Dígitos'],
@@ -200,11 +203,11 @@ function sidebar(id, studyAct) {
         ]
           .map(
             ([key, glyph, label]) => `
-          <a class="home-link ${id === key || (key === 'digitos-1' && id.startsWith('digitos-')) || (key === 'transformer-1' && id.startsWith('transformer-')) || (key === 'biblioteca' && libraryTitle(id) && !/^(digitos|transformer)-/.test(id)) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
+          <a class="home-link ${id === key || (key === 'mapa' && id.startsWith('mapa/')) || (key === 'digitos-1' && id.startsWith('digitos-')) || (key === 'transformer-1' && id.startsWith('transformer-')) || (key === 'biblioteca' && libraryTitle(id) && !/^(digitos|transformer)-/.test(id)) || (key === 'jornada' && journeyTitle(id)) || (key === 'pratica' && isPractice(id)) || (key === 'espaco' && sceneIndex(id) >= 0) ? 'is-current' : ''}" href="#/${key}">${icon(glyph)} ${label}${key === 'pratica' ? `<small>${count}</small>` : ''}</a>`,
           )
           .join('')}</div>
         <div class="nav-label">TRILHA DE ESTUDOS</div>
-        <a class="prep-link ${basicIndex(id) >= 0 ? 'is-current' : ''}" href="#/base-0">Matemática do zero ${icon('chevron', 14)}</a>
+        <a class="prep-link ${basicIndex(id) >= 0 ? 'is-current' : ''}" href="#/contar">Matemática do zero ${icon('chevron', 14)}</a>
         <a class="prep-link ${id === 'preparacao' ? 'is-current' : ''}" href="${route('preparacao')}">Preparação em Python ${icon('chevron', 14)}</a>
         ${acts
           .map((act) => {
@@ -359,6 +362,7 @@ function markupSandbox(act) {
 }
 
 function markupOverview(id) {
+  if (learningTitle(id)) return '<p role="status">Preparando a atividade…</p>';
   if (libraryTitle(id)) return libraryMarkup(id, state.reading, icon);
   if (journeyTitle(id)) return journeyMarkup(id, state, icon);
   if (basicIndex(id) >= 0) return basicsMarkup(basicIndex(id), state.basics);
@@ -563,6 +567,7 @@ function bindGate(id) {
 
 function searchDialog() {
   const items = [
+    ...learningLinks,
     ...journeyLinks,
     ...libraryLinks,
     ...basics.map((b, i) => ['base-' + i, b.title]),
@@ -632,7 +637,7 @@ function render({ focus = false } = {}) {
   };
   const title = isPractice(id)
     ? 'Exercícios'
-    : (libraryTitle(id) ??
+    : (learningTitle(id) ?? libraryTitle(id) ??
       journeyTitle(id) ??
       basics[basicIndex(id)]?.title ??
       scenes[sceneIndex(id)]?.title ??
@@ -649,6 +654,15 @@ function render({ focus = false } = {}) {
   updateTheme();
 
   for (const term of app.querySelectorAll('main [data-term]')) term.dataset.tip = glossary[term.dataset.term];
+  if (learningTitle(id)) {
+    const host=app.querySelector('main');
+    import('./foundations/view.js').then(({mount})=>{
+      if(host.isConnected)disposeEditor=mount(host,id,state);
+    }).catch(error=>{
+      if(host.isConnected)host.textContent='Não foi possível carregar o conteúdo. Recarregue a página.';
+      console.error(error);
+    });
+  }
   if (lessons[id]) {
     const html = app.querySelector('main');
     renderMath(html, {
@@ -728,6 +742,23 @@ function render({ focus = false } = {}) {
   if (id === 'projeto') disposeEditor = bindResearch(app.querySelector('main'));
   if (id === 'preparacao') disposeEditor = bindPreparation(app.querySelector('main'));
   if (id === 'ginasio' && gymUnlocked()) mountGym(app.querySelector('#gym'), gymCompleted, state.reports, save);
+  if (lessons[id] || basicIndex(id)>=0 || (journeyTitle(id)&&id!=='jornada') ||
+      (libraryTitle(id) && /-\d+$/.test(id))) {
+    const main=app.querySelector('main');
+    const anchor=document.createElement('a');
+    anchor.href='#/mapa/'+id;
+    anchor.className='foundation-jump';
+    anchor.textContent='← Explorar fundamentos e aplicações';
+    main.prepend(anchor);
+    for(const math of main.querySelectorAll('.katex-display')){
+      if(math.closest('button,a'))continue;
+      math.tabIndex=0;
+      math.setAttribute('role','link');
+      math.title='Abrir fundamentos desta unidade';
+      math.onclick=()=>{location.hash='/mapa/'+id;};
+      math.onkeydown=e=>{if(e.key==='Enter')math.click();};
+    }
+  }
   if (focus) {
     window.scrollTo(0, 0);
     app.querySelector('main').focus({ preventScroll: true });
